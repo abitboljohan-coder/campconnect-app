@@ -17,8 +17,12 @@
 name: Android · version Play
 
 on:
+  # Une nouvelle version = de nouvelles notes Play fusionnées dans main
+  # (android/whatsnew/). La session Claude ne peut pas pousser d'étiquette.
+  # Ne pas mettre [ci skip] dans ce commit : GitHub l'honore aussi.
   push:
-    tags: ['android-v*']
+    branches: [main]
+    paths: ['android/whatsnew/**']
   workflow_dispatch:
 
 permissions:

@@ -58,8 +58,9 @@ Un message court, en français, avec exactement :
    celui de main → Enregistrer → Ajouter pour vérification → Soumettre.
 
 **Android — sans PC (si les secrets GitHub existent, docs/PUBLICATION_ANDROID.md « Depuis le cloud »)** :
-Claude met à jour `android/whatsnew/whatsnew-fr-FR`, fusionne, puis pousse
-`git tag android-v<version> && git push origin android-v<version>`. Johan :
+Claude met à jour `android/whatsnew/whatsnew-fr-FR` et fusionne (sans
+`[ci skip]`) : la compilation part toute seule. Sinon : GitHub → Actions →
+« Android · version Play » → Run workflow. Johan :
 Play Console → Production → brouillon → « Envoyer pour examen ».
 
 **Android — depuis le PC** (PowerShell, une ligne à la fois)
