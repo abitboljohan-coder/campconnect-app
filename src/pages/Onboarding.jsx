@@ -6,6 +6,7 @@ import { SUGGESTIONS_AVATARS } from '../lib/emojis'
 import ChoixEmoji from '../components/ChoixEmoji'
 import { champsArrivee } from '../lib/profil'
 import { lireMonProfil } from '../lib/vacanciers'
+import { SLUGS_DEMO } from '../lib/apercuDemo'
 import { t, useLangue } from '../i18n'
 import {
   Bouton, Carte, Champ, Texte, Pile, appliquerTheme,
@@ -263,6 +264,17 @@ export default function Onboarding({ initialCamping, onDone }) {
     setStep('verify')
   }
 
+  // Un visiteur venu des stores ou d'une vidéo n'a ni QR code ni camping :
+  // sans cette porte, il restait bloqué à la recherche et repartait (15 sur
+  // une semaine, fin nov. 2026). La démo est en accès libre : formulaire direct.
+  const [ouvertureDemo, setOuvertureDemo] = useState(false)
+  async function voirDemo() {
+    setOuvertureDemo(true)
+    const { data } = await supabase.from('campings').select('id, nom, slug').eq('slug', SLUGS_DEMO[0]).maybeSingle()
+    setOuvertureDemo(false)
+    if (data) selectCamping(data)
+  }
+
   // Reset complet : oublie le camping mémorisé pour repartir du choix (change de camping)
   function changerCamping() {
     localStorage.removeItem('campingSlug')
@@ -411,6 +423,10 @@ export default function Onboarding({ initialCamping, onDone }) {
           }}>
             {t('onb.qr_astuce')}
           </Texte>
+
+          <Bouton variante="secondaire" pleineLargeur onClick={voirDemo} disabled={ouvertureDemo}>
+            {t('onb.voir_demo')}
+          </Bouton>
 
           {isNative && (
             <Bouton variante="discret" pleineLargeur onClick={() => setAppMode('gerant')}
