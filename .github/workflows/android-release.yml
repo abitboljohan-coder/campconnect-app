@@ -1,0 +1,116 @@
+# Version Android compilée et envoyée sur Google Play, sans le PC de Johan.
+#
+# Se lance quand une étiquette android-v* est poussée (Claude le fait depuis la
+# session : git tag android-v1.2.0 && git push origin android-v1.2.0), ou à la
+# main depuis l'onglet Actions de GitHub (bouton « Run workflow », aussi sur
+# téléphone).
+#
+# Secrets à créer une fois (GitHub → Settings → Secrets and variables → Actions),
+# détail dans docs/PUBLICATION_ANDROID.md, section « Depuis le cloud » :
+#   ANDROID_KEYSTORE_BASE64   la clé de signature (fichier .jks) encodée en base64
+#   ANDROID_KEYSTORE_PASSWORD mot de passe du keystore
+#   ANDROID_KEY_ALIAS         alias de la clé (campconnect)
+#   ANDROID_KEY_PASSWORD      mot de passe de la clé
+#   GOOGLE_SERVICES_JSON      contenu de google-services.json (notifications)
+#   PLAY_SERVICE_ACCOUNT_JSON compte de service autorisé dans Play Console
+# Sans PLAY_SERVICE_ACCOUNT_JSON, l'AAB est seulement joint au run (artefact).
+name: Android · version Play
+
+on:
+  push:
+    tags: ['android-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      # Valeurs publiques : elles sont déjà dans le JavaScript livré aux vacanciers.
+      VITE_SUPABASE_URL: https://tswpintevokeasteyjno.supabase.co
+      VITE_SUPABASE_ANON_KEY: sb_publishable_NkLlxJfwllsDM0W4uMTDSQ_kJp_aHmk
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Secrets présents
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          GS: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          # Sans google-services.json le build réussit mais les notifications
+          # sont muettes, sans aucune erreur : on s'arrête net.
+          test -n "$KS" || { echo "::error::Secret ANDROID_KEYSTORE_BASE64 manquant"; exit 1; }
+          test -n "$GS" || { echo "::error::Secret GOOGLE_SERVICES_JSON manquant"; exit 1; }
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx cap sync android
+
+      - name: Clé de signature et google-services.json
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          GS: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KS" | base64 -d > android/app/release.jks
+          printf '%s' "$GS" > android/app/google-services.json
+          {
+            echo "storeFile=release.jks"
+            echo "storePassword=$KS_PASS"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASS"
+          } > android/keystore.properties
+
+      - name: Compiler l'AAB signé
+        working-directory: android
+        run: ./gradlew bundleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+      - name: Compte Play configuré ?
+        id: play
+        env:
+          SA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: echo "ok=$([ -n "$SA" ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+
+      # Envoyé en production à l'état « brouillon » : la release attend dans Play
+      # Console un dernier appui sur « Envoyer pour examen » (possible depuis le
+      # téléphone). Passer status à completed pour la soumettre directement.
+      - name: Envoyer sur Google Play
+        if: steps.play.outputs.ok == '1'
+        uses: r0adkll/upload-google-play@v1.1.3
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.campconnect.app
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          track: production
+          status: draft
+          whatsNewDirectory: android/whatsnew
+
+      - name: Nettoyage
+        if: always()
+        run: rm -f android/app/release.jks android/keystore.properties android/app/google-services.json
