@@ -222,3 +222,45 @@ utilisateurs, elle ne change qu'à une vraie livraison.
   **avant** `npm run build`, sinon l'app s'ouvre sur « Configuration manquante ».
 - Ne jamais commiter `campconnect-release.jks` ni `android/keystore.properties` :
   les deux sont couverts par `.gitignore`, vérifié.
+
+## Depuis le cloud, sans PC (décembre 2026)
+
+Le workflow `.github/workflows/android-release.yml` compile l'AAB signé sur
+GitHub et l'envoie sur Google Play (production, à l'état brouillon). Claude le
+lance en poussant une étiquette `android-v<version>` ; on peut aussi le lancer
+à la main : GitHub → Actions → « Android · version Play » → Run workflow.
+Les nouveautés affichées sur Play sont dans `android/whatsnew/whatsnew-fr-FR`
+(500 caractères maximum).
+
+### Réglage unique : six secrets
+
+GitHub → dépôt campconnect-app → Settings → Secrets and variables → Actions →
+New repository secret.
+
+| Secret | Valeur | Où la trouver |
+|---|---|---|
+| `ANDROID_KEYSTORE_BASE64` | le fichier `.jks` en base64 | **seul passage sur le PC**, une fois : `[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\Users\abitb\campconnect-release.jks")) \| Set-Clipboard` puis coller |
+| `ANDROID_KEYSTORE_PASSWORD` | mot de passe du keystore | `android\keystore.properties` sur le PC (storePassword) |
+| `ANDROID_KEY_ALIAS` | `campconnect` | idem (keyAlias) |
+| `ANDROID_KEY_PASSWORD` | mot de passe de la clé | idem (keyPassword) |
+| `GOOGLE_SERVICES_JSON` | contenu complet de google-services.json | console.firebase.google.com → Paramètres du projet → app Android → télécharger, ouvrir, copier |
+| `PLAY_SERVICE_ACCOUNT_JSON` | clé JSON d'un compte de service | voir ci-dessous |
+
+Compte de service Play (navigateur, téléphone possible) :
+1. console.cloud.google.com → IAM et administration → Comptes de service →
+   Créer (nom : `github-play`) → Clés → Ajouter une clé → JSON. Le fichier
+   téléchargé est la valeur du secret.
+2. Activer l'API « Google Play Android Developer API » dans ce projet.
+3. play.google.com/console → Utilisateurs et autorisations → Inviter →
+   l'adresse du compte de service → appli CampConnect → droits « Publier dans
+   les canaux de test et de production » et « Gérer les releases ».
+
+Le chemin du keystore dans la commande PowerShell est un exemple : utiliser
+celui de `storeFile` dans `android\keystore.properties`.
+
+### Ensuite, pour chaque version
+
+Claude pousse l'étiquette ; 10 à 15 minutes plus tard la release est en
+brouillon dans Play Console → Production : un appui sur « Envoyer pour
+examen » (téléphone possible). Sans le secret Play, l'AAB est joint au run
+GitHub (artefact) et s'importe à la main.

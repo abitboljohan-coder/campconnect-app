@@ -45,8 +45,9 @@ begin
     -- heure est du texte : ISO avec Z ou décalage, ou heure locale de Paris sans fuseau (seeds).
     h := case when r.heure ~ '(Z|[+-][0-9]{2}:?[0-9]{2})$' then r.heure::timestamptz
               else r.heure::timestamp at time zone 'Europe/Paris' end;
-    if h >= now() then continue; end if;
-    k := floor(extract(epoch from now() - h) / 86400)::int + 1;
+    -- l'app masque un groupe 3 h après son heure (estActuel) : on l'avance dès ce moment
+    if h + interval '3 hours' > now() then continue; end if;
+    k := floor(extract(epoch from now() - interval '3 hours' - h) / 86400)::int + 1;
     update groupes
        set heure = to_char((h + k * interval '1 day') at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
            created_at = created_at + k * interval '1 day'
@@ -67,7 +68,7 @@ begin
 
   update vacanciers v set date_depart = aujourdhui + 7
     from demo_prospects d
-   where v.camping_id = d.camping_id and v.user_id is null;
+   where v.camping_id = d.camping_id and v.user_id is null and v.date_depart is distinct from aujourdhui + 7;
 end;
 $function$;
 
@@ -78,8 +79,9 @@ insert into demo_prospects (camping_id)
 select id from campings where slug in ('etang-bleu', 'courte-vallee', 'lac-de-neguenou', 'demo-rives-du-lac')
 on conflict do nothing;
 
--- Tous les jours à 3 h 05 UTC, juste après rafraichir-demo et avant la purge des partis (4 h 15).
-select cron.schedule('rafraichir-demos-prospects', '5 3 * * *', 'select public.rafraichir_demos_prospects()');
+-- Toutes les heures (29/11/2026) : une fois par nuit ne suffisait pas, les groupes d'une
+-- même journée étaient tous passés dès 20 h et la démo paraissait vide le soir.
+select cron.schedule('rafraichir-demos-prospects', '7 * * * *', 'select public.rafraichir_demos_prospects()');
 
 -- Premier passage immédiat.
 select public.rafraichir_demos_prospects();

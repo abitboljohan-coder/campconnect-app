@@ -279,6 +279,7 @@ const STRINGS = {
   'onb.camping_ph':    { fr: 'ex : Camping Les Pins Verts', en: 'e.g. Green Pines Campsite', es: 'ej.: Camping Los Pinos Verdes', nl: 'bijv. Camping De Groene Dennen' },
   'onb.en_recherche':  { fr: 'Recherche…', en: 'Searching…', es: 'Buscando…', nl: 'Zoeken…' },
   'onb.aucun_camping': { fr: "Aucun camping trouvé. Vérifiez l'orthographe.", en: 'No campsite found. Check the spelling.', es: 'No se encontró ningún camping. Comprueba la ortografía.', nl: 'Geen camping gevonden. Controleer de spelling.' },
+  'onb.voir_demo':     { fr: '👀 Pas encore au camping ? Découvrir la démo', en: '👀 Not at the campsite yet? Try the demo', es: '👀 ¿Aún no estás en el camping? Prueba la demo', nl: '👀 Nog niet op de camping? Bekijk de demo' },
   'onb.qr_astuce':     { fr: '💡 Ou scannez le QR code affiché à la réception de votre camping', en: '💡 Or scan the QR code displayed at your campsite reception', es: '💡 O escanea el código QR expuesto en la recepción de tu camping', nl: '💡 Of scan de QR-code bij de receptie van je camping' },
   'onb.verif_presence':{ fr: 'Vérification de votre présence', en: 'Checking you are on site', es: 'Comprobando tu presencia', nl: 'We controleren of je aanwezig bent' },
   'onb.verif_gps':     { fr: 'Vérification GPS', en: 'GPS check', es: 'Verificación GPS', nl: 'GPS-controle' },

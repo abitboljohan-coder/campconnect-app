@@ -301,7 +301,7 @@ Le directeur vérifie tout ce qui revient avant de le présenter à Johan.
 **Décision de Johan (16/11/2026) : plus aucune création de vidéo.** Johan a
 assez de vidéos en stock et reprend ce travail lui-même. Ne lancer ni
 `studio-video`, ni `creative-studio`, ni `controle-video`, ni routine vidéo.
-Tout le reste continue. Prospection : 20 campings par jour, chaque mail
+Tout le reste continue. Prospection : 10 campings par jour (Johan, 25/11/2026, pour économiser ses crédits), chaque mail
 personnalisé avec une vraie animation du camping, et l'offre « gratuit pendant
 la saison 2027, en échange de vos retours » figure dans la relance J+4.
 

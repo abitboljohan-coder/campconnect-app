@@ -6,6 +6,7 @@ import { SUGGESTIONS_AVATARS } from '../lib/emojis'
 import ChoixEmoji from '../components/ChoixEmoji'
 import { champsArrivee } from '../lib/profil'
 import { lireMonProfil } from '../lib/vacanciers'
+import { SLUGS_DEMO } from '../lib/apercuDemo'
 import { t, useLangue } from '../i18n'
 import {
   Bouton, Carte, Champ, Texte, Pile, appliquerTheme,
@@ -16,6 +17,13 @@ import {
 // donc il ne peut pas venir de l'accent — celui-ci n'est pas encore connu.
 const TITRE = '#2f4a26'
 const SOUS_TITRE = '#6d7964'
+
+// Liste publique des campings. carte_config.masque_liste retire de la liste
+// (pas de l'accès par lien /join/<slug>) les démos préparées pour un prospect —
+// elles portent le nom d'un vrai camping — et les comptes de test. Seul ce
+// drapeau est lu, pas tout carte_config (contour et points d'intérêt, lourds).
+const COLONNES_LISTE = 'id, nom, slug, couleur_principale, logo_url, masque:carte_config->masque_liste'
+const visibles = (liste) => (liste || []).filter(c => c.masque !== true)
 
 const aujourdhui = () => new Date().toISOString().slice(0, 10)
 
@@ -190,9 +198,9 @@ export default function Onboarding({ initialCamping, onDone }) {
   useEffect(() => {
     if (step !== 'search') return
     supabase.from('campings')
-      .select('id, nom, slug, couleur_principale, logo_url')
+      .select(COLONNES_LISTE)
       .order('nom').limit(20)
-      .then(({ data }) => { if (data && !query) setResults(data) })
+      .then(({ data }) => { if (data && !query) setResults(visibles(data)) })
   }, [step]) // eslint-disable-line
 
   function handleQueryChange(q) {
@@ -201,7 +209,7 @@ export default function Onboarding({ initialCamping, onDone }) {
     searchTimeout.current = setTimeout(async () => {
       setSearching(true)
       let req = supabase.from('campings')
-        .select('id, nom, slug, couleur_principale, logo_url')
+        .select(COLONNES_LISTE)
         .order('nom').limit(q.length >= 2 ? 6 : 20)
       if (q.length >= 2) {
         // Insensible aux accents : on cherche sur nom ET slug (slug = nom sans accents)
@@ -213,7 +221,7 @@ export default function Onboarding({ initialCamping, onDone }) {
         req = req.or(`nom.ilike.%${nomQ}%,slug.ilike.%${slugQ}%`)
       }
       const { data } = await req
-      setResults(data || [])
+      setResults(visibles(data))
       setSearching(false)
     }, 300)
   }
@@ -261,6 +269,17 @@ export default function Onboarding({ initialCamping, onDone }) {
     // et tout camping paraîtrait fermé.
     if (data && !estJoignable(complet)) { setStep('pas_pret'); return }
     setStep('verify')
+  }
+
+  // Un visiteur venu des stores ou d'une vidéo n'a ni QR code ni camping :
+  // sans cette porte, il restait bloqué à la recherche et repartait (15 sur
+  // une semaine, fin nov. 2026). La démo est en accès libre : formulaire direct.
+  const [ouvertureDemo, setOuvertureDemo] = useState(false)
+  async function voirDemo() {
+    setOuvertureDemo(true)
+    const { data } = await supabase.from('campings').select('id, nom, slug').eq('slug', SLUGS_DEMO[0]).maybeSingle()
+    setOuvertureDemo(false)
+    if (data) selectCamping(data)
   }
 
   // Reset complet : oublie le camping mémorisé pour repartir du choix (change de camping)
@@ -411,6 +430,10 @@ export default function Onboarding({ initialCamping, onDone }) {
           }}>
             {t('onb.qr_astuce')}
           </Texte>
+
+          <Bouton variante="secondaire" pleineLargeur onClick={voirDemo} disabled={ouvertureDemo}>
+            {t('onb.voir_demo')}
+          </Bouton>
 
           {isNative && (
             <Bouton variante="discret" pleineLargeur onClick={() => setAppMode('gerant')}

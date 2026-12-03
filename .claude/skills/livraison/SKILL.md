@@ -57,7 +57,12 @@ Un message court, en français, avec exactement :
    « App iOS » → numéro de version → coller les nouveautés → Build : choisir
    celui de main → Enregistrer → Ajouter pour vérification → Soumettre.
 
-**Android** (PowerShell, une ligne à la fois)
+**Android — sans PC (si les secrets GitHub existent, docs/PUBLICATION_ANDROID.md « Depuis le cloud »)** :
+Claude met à jour `android/whatsnew/whatsnew-fr-FR`, fusionne, puis pousse
+`git tag android-v<version> && git push origin android-v<version>`. Johan :
+Play Console → Production → brouillon → « Envoyer pour examen ».
+
+**Android — depuis le PC** (PowerShell, une ligne à la fois)
 ```powershell
 cd C:\Users\abitb\campconnect-app
 git checkout main
