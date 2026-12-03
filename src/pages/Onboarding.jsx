@@ -18,6 +18,13 @@ import {
 const TITRE = '#2f4a26'
 const SOUS_TITRE = '#6d7964'
 
+// Liste publique des campings. carte_config.masque_liste retire de la liste
+// (pas de l'accès par lien /join/<slug>) les démos préparées pour un prospect —
+// elles portent le nom d'un vrai camping — et les comptes de test. Seul ce
+// drapeau est lu, pas tout carte_config (contour et points d'intérêt, lourds).
+const COLONNES_LISTE = 'id, nom, slug, couleur_principale, logo_url, masque:carte_config->masque_liste'
+const visibles = (liste) => (liste || []).filter(c => c.masque !== true)
+
 const aujourdhui = () => new Date().toISOString().slice(0, 10)
 
 // Clé du QR code de la réception. Sur le web, elle est dans le lien
@@ -191,9 +198,9 @@ export default function Onboarding({ initialCamping, onDone }) {
   useEffect(() => {
     if (step !== 'search') return
     supabase.from('campings')
-      .select('id, nom, slug, couleur_principale, logo_url')
+      .select(COLONNES_LISTE)
       .order('nom').limit(20)
-      .then(({ data }) => { if (data && !query) setResults(data) })
+      .then(({ data }) => { if (data && !query) setResults(visibles(data)) })
   }, [step]) // eslint-disable-line
 
   function handleQueryChange(q) {
@@ -202,7 +209,7 @@ export default function Onboarding({ initialCamping, onDone }) {
     searchTimeout.current = setTimeout(async () => {
       setSearching(true)
       let req = supabase.from('campings')
-        .select('id, nom, slug, couleur_principale, logo_url')
+        .select(COLONNES_LISTE)
         .order('nom').limit(q.length >= 2 ? 6 : 20)
       if (q.length >= 2) {
         // Insensible aux accents : on cherche sur nom ET slug (slug = nom sans accents)
@@ -214,7 +221,7 @@ export default function Onboarding({ initialCamping, onDone }) {
         req = req.or(`nom.ilike.%${nomQ}%,slug.ilike.%${slugQ}%`)
       }
       const { data } = await req
-      setResults(data || [])
+      setResults(visibles(data))
       setSearching(false)
     }, 300)
   }
