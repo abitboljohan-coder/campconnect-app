@@ -8,6 +8,21 @@ que l'utilisateur gagne, pas ce que le code fait.
 
 ---
 
+## 1.2.0
+
+### Français
+
+```
+• Nouveau : « Découvrir la démo » dès l'écran d'accueil, pour essayer
+  CampConnect sans être encore au camping.
+• Les groupes restent visibles quand on passe d'un camping à l'autre.
+• Espace gérant redessiné : plus clair, plus lisible, même sur téléphone.
+• Le gérant peut de nouveau ajouter un lieu sur la carte.
+• Corrections et mises à jour de sécurité.
+```
+
+---
+
 ## 1.1.0
 
 ### Français
