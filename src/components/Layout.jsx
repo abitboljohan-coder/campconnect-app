@@ -1,8 +1,11 @@
+import { useState, useEffect } from 'react'
 import { Outlet, NavLink, useLocation, useNavigate, Link } from 'react-router-dom'
 import { t, useLangue } from '../i18n'
 import Icon from './Icon'
 import SwipeBack from './SwipeBack'
 import { toucher } from '../haptique'
+import VisiteGuidee from './VisiteGuidee'
+import { ETAPES, visiteDejaVue } from '../lib/visite'
 
 const NAV = [
   { to: '/', key: 'nav.accueil', icon: 'accueil' },
@@ -25,6 +28,13 @@ export default function Layout({ camping }) {
   // Arrivé directement sur la page (lien, notification) : pas d'historique
   // dans l'application, on revient à l'accueil plutôt que d'en sortir.
   const retour = () => location.key === 'default' ? navigate('/') : navigate(-1)
+
+  // Visite guidée : au premier lancement, ou relancée depuis le Profil.
+  const [etapeVisite, setEtapeVisite] = useState(() => visiteDejaVue() ? null : 0)
+  useEffect(() => {
+    if (location.state?.visite) setEtapeVisite(0) // eslint-disable-line react-hooks/set-state-in-effect
+  }, [location.state])
+  const cibleVisite = etapeVisite === null ? null : ETAPES[etapeVisite].to
 
   return (
     <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column', background: '#faf7f0', overflow: 'hidden' }}>
@@ -81,6 +91,7 @@ export default function Layout({ camping }) {
           <Link to="/profil" style={{
             marginLeft: 'auto', textDecoration: 'none', flexShrink: 0,
             width: 40, height: 40, borderRadius: '50%',
+            boxShadow: cibleVisite === '/profil' ? `0 0 0 4px ${couleur}66` : 'none',
             background: `${couleur}18`, border: `2px solid ${couleur}40`,
             display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18,
           }}>👤</Link>
@@ -168,6 +179,7 @@ export default function Layout({ camping }) {
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     background: isActive ? `${couleur}1d` : 'transparent',
                     transition: 'background 0.15s',
+                    boxShadow: cibleVisite === item.to && etapeVisite > 0 && etapeVisite < ETAPES.length - 1 ? `0 0 0 3px ${couleur}66` : 'none',
                   }}>
                     <Icon nom={item.icon} actif={isActive} />
                   </span>
@@ -177,6 +189,10 @@ export default function Layout({ camping }) {
             </NavLink>
           ))}
         </nav>
+      )}
+
+      {etapeVisite !== null && (
+        <VisiteGuidee etape={etapeVisite} setEtape={setEtapeVisite} couleur={couleur} />
       )}
     </div>
   )
