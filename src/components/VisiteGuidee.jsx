@@ -30,7 +30,8 @@ export default function VisiteGuidee({ etape, setEtape, couleur }) {
   return (
     <div role="dialog" aria-live="polite" aria-label={t('visite.titre_aria')} style={{
       position: 'fixed', left: 12, right: 12,
-      bottom: 'calc(88px + var(--cc-safe-bottom))',
+      // Sur Groupes, la carte monte au-dessus du bouton « + » dont elle parle.
+      bottom: e.to === '/groupes' ? 'calc(156px + var(--cc-safe-bottom))' : 'calc(88px + var(--cc-safe-bottom))',
       maxWidth: 'var(--cc-colonne)', margin: '0 auto',
       background: '#fff', borderRadius: 22, padding: '18px 18px 14px',
       boxShadow: '0 12px 40px rgba(0,0,0,0.22)', border: `2px solid ${couleur}55`,
