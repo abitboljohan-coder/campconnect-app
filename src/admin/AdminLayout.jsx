@@ -6,6 +6,8 @@ import { isNative, setAppMode } from '../native'
 import { Bouton, Texte, Pile, Icone, espace, graisse, rayon, texte as tailles } from '../design'
 import { jetons, barre } from './theme'
 import { useEtroit } from './lib/useEtroit'
+import VisiteGerant from './components/VisiteGerant'
+import { visiteGerantVue } from './lib/visiteGerant'
 
 /**
  * Les neuf entrées n'ont pas le même rythme.
@@ -190,8 +192,14 @@ function useDefilerVersAncre(hash) {
 export default function AdminLayout({ gerant, camping, onLogout }) {
   const etroit = useEtroit()
   const [reglagesOuverts, setReglagesOuverts] = useState(false)
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, state } = useLocation()
   useDefilerVersAncre(hash)
+
+  // Visite guidée : au premier passage, ou relancée depuis Paramètres.
+  const [etapeVisite, setEtapeVisite] = useState(() => visiteGerantVue() ? null : 0)
+  useEffect(() => {
+    if (state?.visite) setEtapeVisite(0) // eslint-disable-line react-hooks/set-state-in-effect
+  }, [state])
 
   // La feuille se referme au clic, là où la navigation est décidée — et non
   // en réaction à l'URL une fois la page déjà rendue dessous.
@@ -212,6 +220,9 @@ export default function AdminLayout({ gerant, camping, onLogout }) {
     // rétrécissait à la hauteur de l'écran ; la marge réservée à la barre du
     // bas ne s'ajoutait plus après le contenu, dont le bas restait caché.
     <div style={{ minHeight: '100dvh', background: jetons.fond, display: 'flex', flexShrink: 0 }}>
+      {etapeVisite !== null && (
+        <VisiteGerant etape={etapeVisite} setEtape={setEtapeVisite} etroit={etroit} />
+      )}
 
       {/* ─── Menu latéral, écrans larges ─────────────────────────────────── */}
       {!etroit && (

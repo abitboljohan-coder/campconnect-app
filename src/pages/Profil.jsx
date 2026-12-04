@@ -1,5 +1,5 @@
 import { Children, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { toast } from '../toast'
 import { supabase } from '../supabase'
 import Sheet from '../components/Sheet'
@@ -52,6 +52,7 @@ const vide = v => ({
 
 export default function Profil({ camping, vacancier, onLogout, onUpdate }) {
   const langue = useLangue()
+  const naviguer = useNavigate()
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState(() => vide(vacancier))
   const [saving, setSaving] = useState(false)
@@ -355,6 +356,8 @@ export default function Profil({ camping, vacancier, onLogout, onUpdate }) {
             <Liste>
               <Rangee icone="globe" libelle={t('profil.langue')} valeur={langueActuelle?.label}
                       onClick={() => setFeuille('langue')} />
+              <Rangee emoji="🧭" libelle={t('visite.revoir')}
+                      onClick={() => naviguer('/', { state: { visite: Date.now() } })} />
               <Rangee icone="interdit" libelle={t('moderation.bloques_titre')}
                       valeur={bloques === null ? '' : String(bloques.length)}
                       onClick={() => setFeuille('bloques')} />

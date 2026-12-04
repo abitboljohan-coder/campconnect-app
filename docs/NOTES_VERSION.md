@@ -8,6 +8,23 @@ que l'utilisateur gagne, pas ce que le code fait.
 
 ---
 
+## 1.2.1
+
+### Français
+
+```
+• Nouveau : une visite guidée au premier lancement, pour découvrir
+  l'app en une minute (accueil, groupes, agenda, infos, profil).
+• Côté gérant : une visite guidée de chaque écran de l'espace gérant.
+• « Découvrir la démo » dès l'écran d'accueil, pour essayer CampConnect
+  sans être encore au camping.
+• Les groupes restent visibles quand on passe d'un camping à l'autre.
+• Espace gérant redessiné, ajout de lieux sur la carte corrigé.
+• Corrections et mises à jour de sécurité.
+```
+
+---
+
 ## 1.2.0
 
 ### Français

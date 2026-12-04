@@ -39,6 +39,14 @@ const v = params.get('profil') === 'vide'
   : DEMO_VACANCIER
 appliquerTheme(c)
 const s = params.get('s') || 'accueil'
+// Visites guidées : absentes de la démo (captures des stores, vidéos de nuit),
+// sauf si on les filme exprès avec ?visite=1.
+try {
+  for (const cle of ['visiteGuideeVue', 'visiteGerantVue']) {
+    if (params.get('visite')) localStorage.removeItem(cle)
+    else localStorage.setItem(cle, '1')
+  }
+} catch { /* stockage indisponible : la visite s'affichera */ }
 // L'espace gérant a sa propre encre (charte Ardoise), posée par AdminApp en
 // production. Sans elle, la démo montrée aux prospects mêlait boutons noirs
 // et boutons à la couleur du camping.
