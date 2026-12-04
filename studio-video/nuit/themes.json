@@ -2749,6 +2749,111 @@
     "*sans travail en plus.*"
    ],
    "legende": "Chaque jour, vos vacanciers se croisent à la piscine, au snack ou sur l’aire de jeux. CampConnect transforme ces moments en vraies rencontres. C’est l’espace privé de votre camping, à vos couleurs : vos vacanciers entrent par QR code, créent leurs groupes et s’inscrivent à vos animations en un clic. Vous publiez, vous suivez les signalements et vous gardez la main, depuis un seul écran. Une version au format paysage, pour vos rendez-vous. Demandez une démonstration.\n\n#camping #hotelleriedepleinair #CampConnect"
+  },
+  {
+   "slug": "visite-guidee",
+   "titre": "Nouveau : la visite guidée",
+   "theme": "Visite guidée vacanciers et gérant",
+   "langue": "fr",
+   "format": "9x16",
+   "accroche": [
+    "Nouveau sur CampConnect :",
+    "*une visite guidée.*"
+   ],
+   "plans": [
+    {
+     "ecran": "accueil",
+     "cote": "vacanciers",
+     "duree": 8,
+     "params": {
+      "visite": "1"
+     },
+     "titre": [
+      "Vos vacanciers",
+      "*sont guidés.*"
+     ],
+     "sous": "Le tour de l’app en une minute.",
+     "actions": [
+      {
+       "attendre": 1.4
+      },
+      {
+       "appui": {
+        "css": "[role=dialog] button",
+        "nth": -1
+       },
+       "puis": 1.5
+      },
+      {
+       "appui": {
+        "css": "[role=dialog] button",
+        "nth": -1
+       },
+       "puis": 0.4
+      },
+      {
+       "zoom": {
+        "css": "[role=dialog]"
+       },
+       "echelle": 1.3,
+       "duree": 2.6
+      },
+      {
+       "attendre": 0.4
+      },
+      {
+       "attendre": 1.0
+      }
+     ]
+    },
+    {
+     "ecran": "admin",
+     "cote": "gerant",
+     "duree": 6,
+     "params": {
+      "visite": "1"
+     },
+     "titre": [
+      "Et le gérant",
+      "*aussi.*"
+     ],
+     "sous": "Chaque écran, expliqué.",
+     "actions": [
+      {
+       "attendre": 1.0
+      },
+      {
+       "appui": {
+        "css": "[role=dialog] button",
+        "nth": -1
+       },
+       "puis": 1.4
+      },
+      {
+       "appui": {
+        "css": "[role=dialog] button",
+        "nth": -1
+       },
+       "puis": 0.3
+      },
+      {
+       "loupe": {
+        "css": "[role=dialog]"
+       },
+       "duree": 2.2,
+       "marge": 8
+      },
+      {
+       "attendre": 0.6
+      }
+     ]
+    }
+   ],
+   "valeur": [
+    "Prise en main",
+    "*en une minute.*"
+   ],
+   "legende": "Nouveau sur CampConnect : une visite guidée. Dès leur arrivée, vos vacanciers découvrent l’app en une minute : l’accueil, les groupes, l’agenda des animations, les infos pratiques. Et côté gérant, chaque écran de l’espace d’administration est expliqué, étape par étape. Moins de questions à l’accueil, une prise en main immédiate. Gérants, envie de le voir sur votre camping ? Demandez une démonstration.\n\n#camping #hotelleriedepleinair #CampConnect"
   }
  ]
 }
