@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../supabase'
 import { lireVacanciersDuCamping } from '../../lib/vacanciers'
 import QRCodeGenerator from '../components/QRCodeGenerator'
@@ -14,6 +15,7 @@ import { Bouton, Texte, Pile, Icone, espace, graisse, rayon } from '../../design
 import { jetons, bouton, titreSection } from '../theme'
 
 export default function Parametres({ camping, session, setCamping }) {
+  const naviguer = useNavigate()
   const [email, setEmail]       = useState(session?.user?.email || '')
   const [newPwd, setNewPwd]     = useState('')
   const [confirmPwd, setConfirmPwd] = useState('')
@@ -244,6 +246,15 @@ export default function Parametres({ camping, session, setCamping }) {
               Changer la clé du QR code
             </Bouton>
           </div>
+        </Bloc>
+
+        <Bloc titre="Visite guidée">
+          <p style={{ fontSize: 14, color: jetons.texteDoux, marginBottom: 16 }}>
+            Le tour de l’espace gérant, écran par écran.
+          </p>
+          <button onClick={() => naviguer('/admin/overview', { state: { visite: Date.now() } })} style={btnStyle(false)}>
+            Revoir la visite guidée
+          </button>
         </Bloc>
 
         {/* Export CSV */}
