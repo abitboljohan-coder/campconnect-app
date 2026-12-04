@@ -39,15 +39,15 @@ t7 = t6 + 3.0; T = t7 + 4.0
 cuts = [t[2], t[3], t5, t6, t7]
 tl = {
  'fps': 30, 'T': round(T, 2), 'cuts': [round(c, 2) for c in cuts],
- 'bgmeta': {'tente': {'fps': 30, 'n': 160}, 'qr': {'fps': 24, 'n': 73}, 'retrouve': {'fps': 24, 'n': 121}, 'velo': {'fps': 30, 'n': 96}, 'peche': {'fps': 24, 'n': 121}},
+ 'bgmeta': {'tente': {'fps': 30, 'n': 160}, 'qr': {'fps': 24, 'n': 73}, 'retrouve': {'fps': 24, 'n': 121}, 'perdu': {'fps': 24, 'n': 121}, 'peche': {'fps': 24, 'n': 121}},
  'bgs': [
   {'name': 'tente', 't0': 0, 't1': t[2], 'z': 1, 'speed': .8, 'z0': 1.04, 'z1': 1.16},
   {'name': 'qr', 't0': t[2], 't1': t[3], 'z': 2, 'speed': .9},
   {'name': 'peche', 't0': t4, 't1': t4 + 6.1, 'z': 3, 'speed': .55, 'fadeout': .5, 'z0': 1.04, 'z1': 1.14},
   {'name': 'peche', 't0': t4 + 5.6, 't1': t5, 'z': 4, 'speed': .55, 'fadein': .5, 'flip': 1, 'off': 3.0, 'z0': 1.2, 'z1': 1.1},
-  {'name': 'retrouve', 't0': t5, 't1': t6, 'z': 5, 'speed': .8},
-  {'name': 'velo', 't0': t6, 't1': t7, 'z': 6, 'speed': 1.0},
-  {'name': 'velo', 't0': t7, 't1': T, 'z': 7, 'speed': .8, 'off': 0.4, 'blur': 7, 'bri': .66, 'sat': .95},
+  {'name': 'perdu', 't0': t5, 't1': t6, 'z': 5, 'speed': .8},
+  {'name': 'retrouve', 't0': t6, 't1': t7, 'z': 6, 'speed': .7, 'off': 1.2},
+  {'name': 'retrouve', 't0': t7, 't1': T, 'z': 7, 'speed': .7, 'off': 1.2 + 2.1, 'blur': 7, 'bri': .66, 'sat': .95},
  ],
  'phones': [
   {'kind': 'entry', 't0': t[2], 't1': t[3], 'tapAt': 1.9, 'loupeRect': [26, 648, 338, 84]},
