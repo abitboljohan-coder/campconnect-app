@@ -86,7 +86,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#111}
  <div id="bgs"></div>
  <div id="warm"></div><div id="vign"></div><div id="grain"></div>
  <div id="phone"><div id="screen"><img id="shot" alt=""><div id="ovl"></div></div></div>
- <div id="loupe"><div class="tape" style="left:34px;top:-26px;transform:rotate(-6deg)"></div><div class="tape" style="right:34px;top:-26px;transform:rotate(5deg)"></div><div class="in"></div></div>
+ <div id="loupe"><div class="tape" style="left:34px;top:-26px;transform:rotate(-6deg)"></div><div class="tape" style="right:34px;top:-26px;transform:rotate(5deg)"></div><div class="in"></div><svg id="lring" style="position:absolute;left:14px;top:14px;overflow:visible;display:none"><path fill="none" stroke="#FA8072" stroke-width="6" stroke-linecap="round" pathLength="100"/></svg></div>
  <div id="stamps"></div>
  <div id="caps"></div>
  <div id="card"><div class="face">
@@ -212,10 +212,10 @@ window.seek = async function(t){
     for(const tp of stap){
       let d; if(ph.kind==='entry') d=(lt-tp.at)/0.6; else d=(cf-tp.f)/16;
       if(ph.kind!=='entry' && !(seg && tp.f>=seg.f0-2 && tp.f<=seg.f1)) continue;
-      if(d>=0&&d<=1&&ri<2){ const e=rippleEls[ri++]; const r=26+54*easeOut(d); e.style.cssText+=`;opacity:${1-d*0.85};left:${tp.x-r}px;top:${tp.y-r}px;width:${2*r}px;height:${2*r}px;background:${d<.3?'rgba(250,128,114,.55)':'rgba(250,128,114,.12)'};border:5px solid #FA8072`; }
+      if(ph.kind==='entry') continue; if(d>=0&&d<=1&&ri<2){ const e=rippleEls[ri++]; const r=26+54*easeOut(d); e.style.cssText+=`;opacity:${1-d*0.85};left:${tp.x-r}px;top:${tp.y-r}px;width:${2*r}px;height:${2*r}px;background:${d<.3?'rgba(250,128,114,.55)':'rgba(250,128,114,.12)'};border:5px solid #FA8072`; }
     }
     // anneau d'onglet (tracé à la main)
-    const ring = ph.kind==='entry' ? {x:195,y:690,w:350,h:76,from:ph.tapAt-0.9} : (seg&&seg.ring);
+    const ring = ph.kind==='entry' ? null : (seg&&seg.ring);
     if(ring){
       const segT0 = ph.kind==='entry'?ring.from:0; let p;
       if(ph.kind==='entry') p=(lt-ring.from)/0.6; else { let acc=0; for(let k=0;k<segIdx;k++) acc+=ph.segs[k].f1-ph.segs[k].f0+1; p=((lt*30)-acc-8)/10; }
@@ -233,7 +233,19 @@ window.seek = async function(t){
       loupeIn.style.height=H+'px'; loupeIn.style.backgroundImage=`url(${src})`;
       loupeIn.style.backgroundSize=`${390*sc}px ${844*sc}px`; loupeIn.style.backgroundPosition=`${-12*sc}px ${-ly*sc}px`;
       loupeIn.style.borderRadius='40px';
+    } else if(ph.kind==='entry' && lt>=0.6){
+      const [rx,ry,rw,rh]=ph.loupeRect; const w=740, sc=w/rw; const H=Math.round(rh*sc); const sl=lt-0.6;
+      const pop=back(sl/0.3); const press = (lt>=ph.tapAt&&lt<ph.tapAt+0.25)? 0.975:1;
+      loupe.style.opacity=Math.min(1,sl/0.1+0.2); loupe.style.top=(1385-H-28)+'px'; loupe.style.width=(w+28)+'px'; loupe.style.left=((1080-(w+28))/2)+'px';
+      loupe.style.transform=`rotate(-1.3deg) scale(${(0.94+0.06*pop)*press})`;
+      loupeIn.style.height=H+'px'; loupeIn.style.backgroundImage='url(entry.png)';
+      loupeIn.style.backgroundSize=`${390*sc}px ${844*sc}px`; loupeIn.style.backgroundPosition=`${-rx*sc}px ${-ry*sc}px`; loupeIn.style.borderRadius='40px';
+      const lr=$('#lring'), lp=lr.firstElementChild; lr.style.display='block'; lr.setAttribute('width',w); lr.setAttribute('height',H);
+      const pr=(lt-(ph.tapAt-0.7))/0.6, W2=w, H2=H;
+      lp.setAttribute('d',`M ${W2*0.03} ${H2*0.72} C ${W2*0.0} ${H2*0.05} ${W2*0.55} ${-H2*0.02} ${W2*0.99} ${H2*0.3} C ${W2*1.02} ${H2*0.95} ${W2*0.4} ${H2*1.04} ${W2*0.02} ${H2*0.55}`);
+      lp.style.strokeDasharray='100 100'; lp.style.strokeDashoffset=String(100-100*ease(pr)); lp.style.opacity=pr>0?1:0;
     } else loupe.style.opacity=0;
+    if(!(ph.kind==='entry'&&lt>=0.6)) $('#lring').style.display='none';
   }
 
   // légendes
@@ -261,9 +273,9 @@ window.seek = async function(t){
   } else card.style.opacity=0;
   // feuille kraft
   const sh=$('#sheet'); let on=false;
-  for(const c of T.cuts){ const p=(t-(c-0.26))/0.52; if(p>=0&&p<=1){ on=true; let ty;
+  for(const c of T.cuts){ const p=(t-(c-0.15))/0.30; if(p>=0&&p<=1){ on=true; let ty;
       if(p<.5) ty=1920+(-190-1920)*ease(p/.5); else ty=-190+(-2300+190)*ease((p-.5)/.5);
-      sh.style.transform=`translateY(${ty}px)`; } }
+      sh.style.transform=`translateY(${ty}px)`; sh.firstElementChild.style.display=(c===T.cuts[T.cuts.length-1])?'block':'none'; } }
   sh.style.display=on?'block':'none';
   await Promise.all(proms);
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
