@@ -25,7 +25,7 @@ const SIGN = "#FED2A0", SIGN_INK = "#4A0230", SIGN_SOFT = "#4A0230C7";
 const PLAY_DEADLINE = "2027-01-18";   // suppression annoncée du compte Google Play
 const WAIT = DAY, OLD = 2 * WAIT + 3600000;
 const LEFT = { textAlign: "leading", maxWidth: "infinity", frameAlign: "leading" };
-const KEYS = ["clients", "attente", "envoyes", "relances", "prospects", "vacanciers", "vacanciers7j", "gerants"];
+const KEYS = ["clients", "attente", "envoyes", "relances", "prospects", "vacanciers", "vacanciers7j", "gerants", "vues7j", "visiteurs7j"];
 const num = (v, loc) => (typeof v === "number" && isFinite(v) ? new Intl.NumberFormat(loc).format(v) : "–");
 
 // Le panneau de sentier : une flèche qui pointe vers l'échéance.
@@ -49,7 +49,8 @@ const rowsOf = (s, loc) => [
   { label: "Campings clients", short: "Clients", value: num(s.clients, loc), hot: true },
   { label: "Mails à envoyer", short: "À envoyer", value: num(s.attente, loc) },
   { label: "Mails envoyés", short: "Envoyés", value: num(s.envoyes, loc) },
-  { label: "Prospects au CRM", short: "Prospects", value: num(s.prospects, loc) },
+  { label: "Vues réseaux (7 j)", short: "Vues 7 j", value: num(s.vues7j, loc) },
+  { label: "Visiteurs du site (7 j)", short: "Site 7 j", value: num(s.visiteurs7j, loc) },
   { label: "Vacanciers inscrits", short: "Vacanciers", value: num(s.vacanciers, loc), note: typeof s.vacanciers7j === "number" ? "+" + num(s.vacanciers7j, loc) + " en 7 j" : "" },
   { label: "Gérants inscrits", short: "Gérants", value: num(s.gerants, loc) },
 ];
@@ -60,7 +61,7 @@ const row = (r, h, z, short) => HStack({ spacing: 8, height: h, maxWidth: "infin
 
 widget = {
   layout: 2,
-  initialState: { at: 0, clients: null, attente: null, envoyes: null, relances: null, prospects: null, vacanciers: null, vacanciers7j: null, gerants: null },
+  initialState: { at: 0, clients: null, attente: null, envoyes: null, relances: null, prospects: null, vacanciers: null, vacanciers7j: null, gerants: null, vues7j: null, visiteurs7j: null },
   refreshMinutes: 60,
   async load(ctx) {
     const d = storage.get("data", null), at = d && typeof d.at === "string" ? Date.parse(d.at) : NaN;
@@ -85,14 +86,14 @@ widget = {
     if (f === "medium") {
       const rh = (H - 16 - 4) / 3;
       return HStack({ ...base, spacing: 16 }, sign(ctx, 170, H, 34, "short"),
-        VStack({ spacing: 0, maxWidth: "infinity", maxHeight: "infinity" }, meta(13), Spacer({ minLength: 4 }), [rows[0], rows[1], rows[4]].map(r => row(r, rh, 13, true))));
+        VStack({ spacing: 0, maxWidth: "infinity", maxHeight: "infinity" }, meta(13), Spacer({ minLength: 4 }), [rows[0], rows[1], rows[3]].map(r => row(r, rh, 13, true))));
     }
     if (f === "extraWide") {
       const left = VStack({ spacing: 12, width: (W - 32) / 2, maxHeight: "infinity", align: "leading" }, sign(ctx, (W - 32) / 2, 96, 34, "long"), meta(15), funnel(s, loc, (W - 32) / 2));
-      const right = VStack({ spacing: 0, width: (W - 32) / 2, maxHeight: "infinity" }, rows.map(r => row(r, H / 6, 15, false)));
+      const right = VStack({ spacing: 0, width: (W - 32) / 2, maxHeight: "infinity" }, rows.map(r => row(r, H / 7, 15, false)));
       return HStack({ ...base, spacing: 32 }, left, right);
     }
-    const xl = f === "extraLarge", rh = xl ? 32 : (H - 100 - 16 - 18 - 8) / 6;
+    const xl = f === "extraLarge", rh = xl ? 29 : (H - 100 - 16 - 18 - 8) / 7;
     return VStack(base, sign(ctx, W, 100, 34, "long"), Spacer({ minLength: 12, maxHeight: 16 }), meta(15), Spacer({ minLength: 4, maxHeight: 8 }),
       rows.map(r => row(r, rh, 15, false)),
       xl ? Spacer({ minLength: 16 }) : null, xl ? funnel(s, loc, W) : null);

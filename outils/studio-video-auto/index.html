@@ -1,0 +1,198 @@
+<title>Studio vidéo CampConnect</title>
+<meta name="claude:search" content="Studio qui fabrique en un appui une courte vidéo verticale pour TikTok, Reels ou Shorts, à partir des vrais écrans d'une application de camping et de photos libres de droits. On choisit le public, on appuie, la vidéo se monte dans le navigateur, puis on l'enregistre sur son téléphone avec une légende prête à copier. Look vert forêt, gros bouton central, aperçu au format téléphone.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f6f1,#0d1712);--ink:light-dark(#10231a,#e8f2ea);--mut:light-dark(#4b6356,#9fb7a8);--card:light-dark(#ffffff,#15241c);--line:light-dark(#d5e2d8,#25392d);--acc:#0b7a5c;--sun:#ffb547}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;margin:0}
+.top{background:linear-gradient(160deg,#0b5d4a,#0e8a68 60%,#1aa37a);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2rem);padding-bottom:2rem;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800}
+.top p{margin:0;max-width:56ch;opacity:.92}
+main{padding:24px max(5vw,16px,env(safe-area-inset-right,0px)) 48px max(5vw,16px,env(safe-area-inset-left,0px))}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{display:grid;gap:18px}
+.lab{font-size:13px;color:var(--mut);margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff}
+.go{font:inherit;font-weight:800;font-size:22px;width:100%;min-height:72px;border:0;border-radius:20px;background:var(--sun);color:#3a2300;cursor:pointer;box-shadow:0 6px 0 #c77f12}
+.go:active{transform:translateY(3px);box-shadow:0 3px 0 #c77f12}
+.go:disabled{opacity:.6;cursor:wait}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.state{font-size:15px;color:var(--mut);min-height:24px}
+.phone{position:relative;width:min(100%,340px);aspect-ratio:9/16;margin:0 auto;border-radius:28px;overflow:hidden;background:#0b1510;border:6px solid #0b1510;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.phone canvas,.phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.save{font:inherit;font-weight:600;font-size:17px;width:100%;min-height:52px;border-radius:14px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.ghost{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.cap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;white-space:pre-wrap;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px}
+.hist button{padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;background:none;cursor:pointer;aspect-ratio:9/16}
+.hist button[aria-current=true]{border-color:var(--acc)}
+.hist img{width:100%;height:100%;object-fit:cover;display:block}
+.note{font-size:13px;color:var(--mut)}
+details{font-size:13px;color:var(--mut)}
+</style>
+
+<header class="top"><div class="wrap">
+  <h1>Studio vidéo</h1>
+  <p>Un appui, une vidéo verticale de 14 secondes avec les vrais écrans de l’app. Gratuit, montée sur ton téléphone, prête pour TikTok, Reels et Shorts.</p>
+</div></header>
+
+<main><div class="wrap grid">
+  <section class="panel">
+    <div><div class="lab">Pour qui ?</div>
+      <div class="seg" id="cible">
+        <button type="button" data-v="vac" aria-pressed="true">Vacanciers</button>
+        <button type="button" data-v="ger" aria-pressed="false">Gérants de camping</button>
+        <button type="button" data-v="mix" aria-pressed="false">Au hasard</button>
+      </div></div>
+    <div><div class="lab">Musique</div>
+      <div class="seg" id="musique">
+        <button type="button" data-v="on" aria-pressed="true">Avec</button>
+        <button type="button" data-v="off" aria-pressed="false">Sans</button>
+      </div></div>
+    <button class="go" id="go" type="button">Créer une vidéo</button>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <div class="state" id="state" role="status">Chaque appui donne une vidéo différente.</div>
+    <div id="out" hidden>
+      <div class="panel">
+        <button class="save" id="save" type="button">Enregistrer sur mon téléphone</button>
+        <p class="note" id="savenote">Dans l’app Claude, choisis « Enregistrer la vidéo » : elle arrive dans Photos.</p>
+        <div><div class="lab">Légende prête à coller</div><div class="cap" id="cap"></div></div>
+        <div class="row"><button class="ghost" id="copy" type="button">Copier la légende</button><span class="note" id="copied" role="status"></span></div>
+      </div>
+    </div>
+    <div id="histbox" hidden><div class="lab">Vidéos de cette séance</div><div class="hist" id="hist"></div></div>
+  </section>
+  <section>
+    <div class="phone"><canvas id="cv" width="720" height="1280" aria-label="Aperçu de la vidéo"></canvas><video id="vid" playsinline loop muted hidden></video></div>
+    <details style="margin-top:14px"><summary>Photos</summary>Photos libres de droits Unsplash : Victor Larracuente, Hana Fleur, Yong Lee, Brenda Zhang, Lisa Marie Theck, Emily Hoehenrieder, Yunus Tuğ, Casa Bele. Écrans : démo CampConnect (camping fictif).</details>
+  </section>
+</div></main>
+
+<script>
+{
+const W=720,H=1280,FPS=30,DUR=14;
+const $=(s)=>document.getElementById(s);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const PHOTOS=[1,2,3,4,5,6,7,8].map(i=>'img/p'+i+'.jpg');
+const SCREENS={accueil:'img/01-accueil.jpg',groupes:'img/02-groupes.jpg',chat:'img/03-chat.jpg',agenda:'img/04-agenda.jpg',infos:'img/05-infos.jpg',carte:'img/06-carte.jpg'};
+const FEAT={
+ vac:[['groupes','Rejoins un groupe en 1 clic'],['chat','On s’organise dans le chat'],['agenda','Les animations du jour, avec inscription'],['infos','Piscine, Wi-Fi, laverie : tout est là'],['carte','La carte du camping dans ta poche'],['accueil','Vois qui est partant ce soir']],
+ ger:[['agenda','Vos animations, mieux remplies'],['infos','Le livret d’accueil sur leur téléphone'],['groupes','Vos vacanciers créent du lien'],['carte','Une carte claire de votre camping'],['accueil','Une app à vos couleurs'],['chat','Ils s’organisent entre eux']]};
+const HOOK={
+ vac:['POV : t’arrives au camping et tu connais personne','Ce soir au camping, t’es partant ?','Le programme des animations ? Dans ta poche.','Vacances au camping : trouve ta bande en 2 minutes','Où est la piscine ? Le Wi-Fi ? La laverie ?'],
+ ger:['Gérants de camping : combien de fois par jour on vous demande le code Wi-Fi ?','Vos animations méritent d’être pleines','Un camping où les vacanciers se rencontrent, ça se raconte','Le livret d’accueil papier, c’est fini','Faites de votre camping un village']};
+const CTA={vac:['Demande CampConnect','à ton camping'],ger:['Pilote gratuit','pour la saison 2027']};
+const TAGS={vac:'#camping #vacances #campingcar #ete #famille #CampConnect',ger:'#camping #gerantdecamping #hotelleriedepleinair #tourisme #CampConnect'};
+const THEMES=[{a:'#0e8a68',b:'#0b4d3c',c:'#ffb547'},{a:'#e8613a',b:'#7a2a14',c:'#ffe08a'},{a:'#1f6fb2',b:'#0d3155',c:'#ffd166'},{a:'#2f7d32',b:'#153d17',c:'#f4e285'}];
+
+const cache={};
+const img=(src)=>cache[src]||(cache[src]=new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src;}));
+const pick=(a)=>a[Math.floor(Math.random()*a.length)];
+const shuffle=(a)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const ease=(t)=>t<0?0:t>1?1:1-Math.pow(1-t,3);
+const clamp=(t)=>t<0?0:t>1?1:t;
+
+function cover(im,s,ox,oy){const r=Math.max(W/im.width,H/im.height)*s;const w=im.width*r,h=im.height*r;ctx.drawImage(im,(W-w)/2+ox,(H-h)/2+oy,w,h);}
+function wrap(text,max,size){ctx.font='800 '+size+'px Poppins, system-ui, sans-serif';const words=text.split(' '),lines=[];let l='';for(const w of words){const t=l?l+' '+w:w;if(ctx.measureText(t).width>max&&l){lines.push(l);l=w;}else l=t;}if(l)lines.push(l);return lines;}
+function fit(text,max,size,maxLines){let s=size,L=wrap(text,max,s);while(L.length>maxLines&&s>34){s-=4;L=wrap(text,max,s);}return [L,s];}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);}
+function label(text,y,size,th,p){const [L,s]=fit(text,W-120,size,4);ctx.textAlign='center';ctx.textBaseline='middle';const lh=s*1.15;L.forEach((l,i)=>{const t=ease(p*1.6-i*0.18);ctx.globalAlpha=t;const yy=y+i*lh+(1-t)*40;ctx.font='800 '+s+'px Poppins, system-ui, sans-serif';const w=ctx.measureText(l).width+36;ctx.fillStyle=th.c;rr(W/2-w/2,yy-lh/2,w,lh,14);ctx.fill();ctx.fillStyle='#14110a';ctx.fillText(l,W/2,yy+2);});ctx.globalAlpha=1;return L.length*lh;}
+
+function phone(im,x,y,w,scroll){const h=w*2.05;ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=40;ctx.shadowOffsetY=18;ctx.fillStyle='#0a0a0a';rr(x-12,y-12,w+24,h+24,54);ctx.fill();ctx.restore();ctx.save();rr(x,y,w,h,44);ctx.clip();ctx.fillStyle='#fff';ctx.fillRect(x,y,w,h);const r=w/im.width,ih=im.height*r;const off=Math.min(Math.max(0,ih-h),scroll*(ih-h));ctx.drawImage(im,x,y-off,w,ih);ctx.restore();}
+
+function plan(){
+ const c0=document.querySelector('#cible [aria-pressed=true]').dataset.v;const c=c0==='mix'?pick(['vac','ger']):c0;
+ const feats=shuffle(FEAT[c]).slice(0,3);
+ return {c,hook:pick(HOOK[c]),feats,photos:shuffle(PHOTOS).slice(0,4),th:pick(THEMES),cta:CTA[c],seed:Math.random()};
+}
+
+function draw(t,P,I){
+ const th=P.th;ctx.clearRect(0,0,W,H);
+ if(t<3){ // accroche
+  const p=t/3;cover(I.ph[0],1.08+0.08*p,-20*p,0);
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.15)');g.addColorStop(1,'rgba(0,0,0,.65)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  label(P.hook,H*0.40,64,th,ease(t/0.9));
+ } else if(t<10.5){ // 3 écrans
+  const k=Math.min(2,Math.floor((t-3)/2.5)),lt=(t-3)-k*2.5,p=lt/2.5;
+  cover(I.ph[k+1],1.12-0.06*p,0,0);ctx.fillStyle=th.b+'cc';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=th.a;ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(W*0.85,H*0.2,260,0,7);ctx.fill();ctx.globalAlpha=1;
+  const enter=ease(lt/0.5),pw=390,px=(W-pw)/2+(1-enter)*(k%2?-W:W),py=330;
+  phone(I.sc[k],px,py,pw,clamp((lt-0.6)/1.7));
+  label(P.feats[k][1],190,54,th,ease(lt/0.6));
+  ctx.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<3;i++){ctx.globalAlpha=i===k?1:.35;ctx.beginPath();ctx.arc(W/2-30+i*30,H-70,8,0,7);ctx.fill();}ctx.globalAlpha=1;
+ } else { // fin
+  const lt=t-10.5,p=ease(lt/0.7);const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,th.a);g.addColorStop(1,th.b);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const s=200*(0.7+0.3*p);ctx.globalAlpha=p;ctx.fillStyle='#fff';rr(W/2-s/2-20,H*0.30-s/2-20,s+40,s+40,48);ctx.fill();ctx.drawImage(I.logo,W/2-s/2,H*0.30-s/2,s,s);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='800 76px Poppins, system-ui, sans-serif';ctx.fillText('CampConnect',W/2,H*0.30+s/2+90);ctx.globalAlpha=1;
+  label(P.cta[0]+' '+P.cta[1],H*0.62,52,th,ease((lt-0.4)/0.8));
+  ctx.globalAlpha=ease((lt-1)/0.6);ctx.fillStyle='#fff';ctx.font='600 40px Poppins, system-ui, sans-serif';ctx.fillText('campconnect.fr',W/2,H*0.80);ctx.globalAlpha=1;
+ }
+ if(t<10.5){ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.globalAlpha=.9;ctx.drawImage(I.logo,36,H-108,56,56);ctx.font='600 30px Poppins, system-ui, sans-serif';ctx.fillText('CampConnect',104,H-80);ctx.globalAlpha=1;}
+}
+
+// musique simple, générée sur place (aucun fichier)
+function music(ac,dest){
+ const prog=[[57,61,64],[52,56,59],[54,57,61],[50,54,57]];const bpm=110,beat=60/bpm,t0=ac.currentTime+0.05;
+ const master=ac.createGain();master.gain.value=0.0001;master.gain.exponentialRampToValueAtTime(0.22,t0+0.6);master.gain.setValueAtTime(0.22,t0+DUR-1.2);master.gain.exponentialRampToValueAtTime(0.0001,t0+DUR);master.connect(dest);
+ const f=(m)=>440*Math.pow(2,(m-69)/12);
+ const note=(m,at,len,type,vol)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f(m);g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+0.02);g.gain.exponentialRampToValueAtTime(0.0001,at+len);o.connect(g);g.connect(master);o.start(at);o.stop(at+len+0.05);};
+ const n=Math.ceil(DUR/beat);for(let b=0;b<n;b++){const at=t0+b*beat;const ch=prog[Math.floor(b/4)%4];
+  if(b%4===0)ch.forEach(m=>note(m,at,beat*4,'triangle',0.18));
+  note(ch[0]-12,at,beat*0.9,'sine',0.35);
+  note(ch[(b*2)%3]+12,at+beat/2,beat*0.4,'square',0.05);}
+}
+
+const st=(m)=>$('state').textContent=m;
+let busy=false,current=null;const made=window.made=[];
+function setPressed(box,btn){box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));}
+['cible','musique'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPressed($(id),b);}));
+
+function mime(){const c=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];return c.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';}
+
+async function create(){
+ if(busy)return;busy=true;$('go').disabled=true;$('vid').hidden=true;$('vid').pause();
+ try{
+  if(!window.MediaRecorder||!cv.captureStream){st('Ce navigateur ne sait pas enregistrer de vidéo. Ouvre la page dans l’app Claude ou Safari à jour.');return;}
+  const P=plan();st('Préparation…');
+  let ac=null,dest=null;
+  if(document.querySelector('#musique [aria-pressed=true]').dataset.v==='on'){try{ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();dest=ac.createMediaStreamDestination();}catch{ac=null;}}
+  await document.fonts.load('800 60px Poppins').catch(()=>{});
+  const I={ph:await Promise.all(P.photos.map(img)),sc:await Promise.all(P.feats.map(f=>img(SCREENS[f[0]]))),logo:await img('img/logo.png')};
+  draw(0,P,I);
+  const stream=cv.captureStream(FPS);if(dest)dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  const type=mime();const rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:6e6}:{videoBitsPerSecond:6e6});
+  const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  const done=new Promise(ok=>rec.onstop=ok);
+  rec.start(250);if(ac)music(ac,dest);
+  const start=performance.now();st('Montage en cours… garde la page ouverte.');
+  await new Promise(ok=>{const loop=()=>{const t=(performance.now()-start)/1000;draw(Math.min(t,DUR-0.001),P,I);$('prog').style.width=Math.min(100,t/DUR*100)+'%';if(t<DUR)requestAnimationFrame(loop);else ok();};requestAnimationFrame(loop);});
+  rec.stop();await done;stream.getTracks().forEach(t=>t.stop());if(ac)ac.close();
+  const real=(rec.mimeType||type||'video/webm');const ext=real.includes('mp4')?'mp4':'webm';
+  const blob=new Blob(chunks,{type:real.split(';')[0]});
+  draw(5,P,I);const thumb=cv.toDataURL('image/jpeg',0.6);
+  const d=new Date();const name='campconnect-'+d.toISOString().slice(0,10)+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0')+'.'+ext;
+  const caption=P.hook+'\n\n'+P.feats.map(f=>'✅ '+f[1]).join('\n')+'\n\n'+P.cta.join(' ')+' 👉 campconnect.fr\n\n'+TAGS[P.c];
+  const item={blob,url:URL.createObjectURL(blob),name,caption,thumb};made.unshift(item);show(item);renderHist();
+  st(ext==='mp4'?'Vidéo prête.':'Vidéo prête (format WebM : sur iPhone, ouvre la page dans l’app Claude pour du MP4).');
+ }catch(e){st('La vidéo n’a pas pu être créée. Réessaie.');}
+ finally{busy=false;$('go').disabled=false;$('prog').style.width='0';}
+}
+function show(item){current=item;const v=$('vid');v.src=item.url;v.hidden=false;v.play().catch(()=>{});$('cap').textContent=item.caption;$('out').hidden=false;$('copied').textContent='';$('savenote').textContent='Dans l’app Claude, choisis « Enregistrer la vidéo » : elle arrive dans Photos.';}
+function renderHist(){const h=$('hist');h.replaceChildren(...made.map(it=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Revoir '+it.name);b.setAttribute('aria-current',it===current?'true':'false');const i=document.createElement('img');i.src=it.thumb;i.alt='';b.append(i);b.onclick=()=>{show(it);renderHist();};return b;}));$('histbox').hidden=made.length<2;}
+
+$('go').addEventListener('click',create);
+$('save').addEventListener('click',async()=>{if(!current)return;const n=$('savenote');try{const dl=await claude.use('downloads');if(!dl){n.textContent='L’enregistrement n’est pas disponible ici. Ouvre cette page dans l’app Claude sur ton téléphone.';return;}await dl.save({filename:current.name,data:current.blob});n.textContent='Envoyée. Choisis « Enregistrer la vidéo » pour la mettre dans Photos.';}catch(e){n.textContent=e&&e.code==='declined'?'Enregistrement annulé.':'L’enregistrement n’a pas marché. Réessaie.';}});
+$('copy').addEventListener('click',async()=>{if(!current)return;try{await navigator.clipboard.writeText(current.caption);$('copied').textContent='Copiée.';}catch{$('copied').textContent='Copie impossible ici : sélectionne le texte à la main.';}});
+
+(async()=>{try{await document.fonts.load('800 60px Poppins');}catch{}const P={c:'vac',hook:'Appuie sur « Créer une vidéo »',feats:FEAT.vac.slice(0,3),photos:PHOTOS.slice(0,4),th:THEMES[0],cta:CTA.vac};try{const I={ph:await Promise.all(P.photos.map(img)),sc:await Promise.all(P.feats.map(f=>img(SCREENS[f[0]]))),logo:await img('img/logo.png')};draw(1.5,P,I);}catch{}})();
+}
+</script>
