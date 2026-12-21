@@ -76,8 +76,10 @@ const props = { theme: pick(THEMES), scenes, music: 'gen/musique.wav' };
 const serveUrl = await bundle({ entryPoint: join(ROOT, 'src', 'index.jsx'), publicDir: PUB });
 const composition = await selectComposition({ serveUrl, id: 'Pub', inputProps: props, browserExecutable: CHROME });
 const nom = `campconnect-${cible === 'ger' ? 'gerants' : 'vacanciers'}-${modele}-${id}`;
-const mp4 = join(out, nom + '.mp4');
-await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: mp4, inputProps: props, browserExecutable: CHROME, crf: 20, audioBitrate: '160k', concurrency: 4 });
+const mp4 = join(out, nom + '.mp4'), brut = join(GEN, 'brut.mp4');
+await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: brut, inputProps: props, browserExecutable: CHROME, crf: 20, audioBitrate: '160k', concurrency: 4 });
+// Moins de 7 Mo : limite d'envoi du connecteur Google Drive.
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', brut, '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-maxrate', '3000k', '-bufsize', '6000k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', mp4]);
 
 const feats = scenes.filter(s => s.type === 'feat').map(s => '✅ ' + s.text).join('\n');
 const legende = `${scenes[0].text}\n\n${feats}\n\n${CTA[cible].text} 👉 campconnect.fr\n\n${TAGS[cible]}\n`;
