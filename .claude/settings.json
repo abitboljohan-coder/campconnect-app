@@ -47,7 +47,16 @@
   },
   "permissions": {
     "allow": [
-      "mcp__Supabase"
-    ]
+      "mcp__Supabase",
+      "mcp__Google_Drive",
+      "mcp__Make",
+      "mcp__Claude_Code_Remote",
+      "mcp__Unsplash",
+      "Artifact",
+      "ArtifactData",
+      "WebSearch",
+      "WebFetch"
+    ],
+    "defaultMode": "auto"
   }
 }
