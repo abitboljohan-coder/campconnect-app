@@ -9,6 +9,7 @@ STUDIO=$DOSSIER/depot/outils/studio-remotion
 SORTIE=$DOSSIER/videos/$(date +%F)
 DRIVE_DOSSIER="CampConnect · Vidéos prêtes à publier"
 export PATH="$DOSSIER/venv/bin:$PATH"
+[ -f "$DOSSIER/config" ] && . "$DOSSIER/config"   # SUJET : canal ntfy du téléphone
 
 echo "== $(date) : début"
 git -C "$DOSSIER/depot" pull --ff-only -q && (cd "$STUDIO" && npm ci --no-audit --no-fund --silent)
@@ -32,10 +33,22 @@ for F in "$SORTIE"/*.mp4; do
   fi
 done
 
-if rclone listremotes | grep -q '^drive:'; then
+ENVOYEES=0
+# Sur le téléphone (appli ntfy) : la légende puis la vidéo, à enregistrer dans Photos.
+if [ -n "${SUJET:-}" ]; then
+  for F in "$SORTIE"/*.mp4; do
+    [ -e "$F" ] || continue
+    T="${F%.mp4}.txt"; NOM=$(basename "$F")
+    case "$NOM" in *gerants*) QUI="Gérants" ;; *) QUI="Vacanciers" ;; esac
+    enc() { python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$1"; }
+    [ -f "$T" ] && curl -s -X POST --data-binary @"$T" "https://ntfy.sh/$SUJET?title=$(enc "Légende $QUI à copier")" > /dev/null
+    curl -sf -T "$F" -H "Filename: $NOM" "https://ntfy.sh/$SUJET?title=$(enc "Nouvelle pub $QUI")" > /dev/null && ENVOYEES=$((ENVOYEES+1))
+  done
+  echo "$ENVOYEES vidéo(s) envoyée(s) sur le téléphone"
+fi
+# Et dans Google Drive, si rclone a été relié (facultatif).
+if command -v rclone > /dev/null && rclone listremotes | grep -q '^drive:'; then
   rclone copy "$SORTIE" "drive:$DRIVE_DOSSIER" --include "*.mp4" --include "*.txt" && echo "copié dans Drive"
-else
-  echo "Google Drive pas encore relié (rclone config) : vidéos gardées dans $SORTIE"
 fi
 
 # On garde 14 jours de vidéos sur le serveur.
