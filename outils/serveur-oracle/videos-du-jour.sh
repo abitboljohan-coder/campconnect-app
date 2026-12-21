@@ -14,8 +14,8 @@ export PATH="$DOSSIER/venv/bin:$PATH"
 echo "== $(date) : début"
 git -C "$DOSSIER/depot" pull --ff-only -q && (cd "$STUDIO" && npm ci --no-audit --no-fund --silent)
 
-# Jour pair : modèle classique ; jour impair : avant / après.
-if [ $(( 10#$(date +%d) % 2 )) -eq 0 ]; then MODELE=classique; else MODELE=avant; fi
+# Format, voix, police, style et musique tirés au sort à chaque vidéo.
+MODELE=hasard
 mkdir -p "$SORTIE"
 for CIBLE in vac ger; do
   (cd "$STUDIO" && node render.mjs "$CIBLE" "$MODELE" "$SORTIE") || (cd "$STUDIO" && node render.mjs "$CIBLE" "$MODELE" "$SORTIE") || echo "échec : $CIBLE"

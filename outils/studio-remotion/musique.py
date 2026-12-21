@@ -1,12 +1,13 @@
 # Musique de fond douce et joyeuse, générée de zéro (donc libre de droits).
-# Usage : python3 musique.py sortie.wav duree_secondes
+# Usage : python3 musique.py sortie.wav duree_secondes [joyeux|chill|energique|tropical]
 import sys, random, wave
 import numpy as np
 
 SR = 44100
 out, dur = sys.argv[1], float(sys.argv[2])
+mood = sys.argv[3] if len(sys.argv) > 3 else 'joyeux'
 rng = random.Random()
-bpm = rng.choice([96, 100, 104, 108])
+bpm = rng.choice({'chill': [76, 82, 88], 'energique': [118, 124, 128], 'tropical': [100, 106, 112]}.get(mood, [96, 100, 104, 108]))
 beat = 60 / bpm
 # Grilles d'accords majeures, en demi-tons depuis la tonique.
 grilles = [[0, 7, 9, 5], [0, 5, 7, 5], [0, 9, 5, 7], [0, 4, 9, 7]]
@@ -34,9 +35,17 @@ while k * mesure < dur:
         note(f, k * mesure, mesure + .3, .05, .6, (1, .3))
     note(racine / 2, k * mesure, mesure, .11, 1.2, (1, .2))  # basse
     motif = rng.choice([[0, 1, 2, 1, 2, 1, 0, 2], [0, 2, 1, 2, 0, 2, 1, 2], [2, 1, 0, 1, 2, 1, 2, 0]])
-    for i, j in enumerate(motif):  # arpège en croches
-        note(triade[j] * 2, k * mesure + i * beat / 2, beat, .045, 6)
-    for b in range(4):  # petit battement
+    for i, j in enumerate(motif):  # arpège en croches (marimba en tropical, doux en chill)
+        if mood == 'tropical': note(triade[j] * 2, k * mesure + i * beat / 2 + (beat / 4 if i % 2 else 0), beat / 2, .06, 14, (1, .1, .4))
+        elif mood == 'chill': note(triade[j] * 2, k * mesure + i * beat, beat * 1.5, .03, 2.5, (1, .2)) if i < 4 else None
+        else: note(triade[j] * 2, k * mesure + i * beat / 2, beat, .045, 6)
+    if mood == 'energique':  # charleston sur les contretemps
+        for b in range(8):
+            a = int((k * mesure + b * beat / 2 + beat / 4) * SR)
+            if a < n:
+                m = min(n - a, int(.05 * SR))
+                mix[a:a + m] += .03 * np.random.uniform(-1, 1, m) * np.exp(-np.arange(m) / SR * 80)
+    for b in range(0 if mood == 'chill' else 4):  # petit battement
         a = int((k * mesure + b * beat) * SR)
         if a < n:
             m = min(n - a, int(.15 * SR)); tt = np.arange(m) / SR
