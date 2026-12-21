@@ -8,6 +8,7 @@ SUJET="${1:?Donne le nom du canal ntfy après bash -s}"
 C="${OCI_TENANCY:?Lance ce script dans Oracle Cloud Shell}"
 NOM=campconnect-video
 echo "== Serveur CampConnect : création (région ${OCI_REGION:-?})"
+curl -s -d "Création de la machine Oracle lancée." "https://ntfy.sh/$SUJET" > /dev/null
 
 q() { oci "$@" 2>/dev/null; }
 
@@ -67,11 +68,14 @@ for ESSAI in $(seq 1 20); do
         curl -s -d "Machine Oracle créée ($IP). Installation en cours, environ 15 min." "https://ntfy.sh/$SUJET" > /dev/null
         exit 0
       fi
-      echo "$SORTIE" | grep -o '"message": "[^"]*"' | head -1
+      MSG=$(echo "$SORTIE" | grep -o '"message": "[^"]*"' | head -1)
+      echo "${MSG:-$(echo "$SORTIE" | tail -2)}"
     done
   done
-  echo "Oracle n'a pas de place libre pour l'instant : nouvel essai dans 2 minutes (laisse cette page ouverte)."
+  echo "Oracle n'a pas de place libre pour l'instant : nouvel essai dans 2 minutes."
+  curl -s -d "Essai $ESSAI/20 : ${MSG:-pas de place chez Oracle}. Nouvel essai dans 2 min." "https://ntfy.sh/$SUJET" > /dev/null
   sleep 120
 done
 echo "Toujours pas de place après 20 essais. Relance la même ligne plus tard."
+curl -s -d "Pas de place chez Oracle après 20 essais. Relance la commande plus tard." "https://ntfy.sh/$SUJET" > /dev/null
 exit 1
