@@ -45,6 +45,12 @@ const sign = (ctx, w, h, big, note) => {
       note ? t(note === "short" && !dl.late ? "suppression" : dl.note, 15, "regular", { color: SIGN_SOFT, minScale: 0.9 }) : null));
 };
 
+const STUDIO = "https://claude.ai/artifact/3qsddDURA2v6WAxdafFNQa";
+// Le bouton qui ouvre le studio vidéo : 1 appui = 1 nouvelle pub.
+const videoBtn = (w, h, mode) => Link(STUDIO, (mode === "haut" ? VStack : HStack)({ spacing: 6, width: w, height: h, background: "#FFFFFF", cornerRadius: "concentric" },
+  Icon("video-camera", { font: 17, weight: "bold", color: SIGN_INK, label: mode === "long" ? null : "Nouvelle vidéo" }),
+  Text(mode === "long" ? "Nouvelle vidéo" : "Vidéo", { font: 15, weight: "semibold", color: SIGN_INK, lineLimit: 1 })));
+
 const rowsOf = (s, loc) => [
   { label: "Campings clients", short: "Clients", value: num(s.clients, loc), hot: true },
   { label: "Mails à envoyer", short: "À envoyer", value: num(s.attente, loc) },
@@ -79,22 +85,21 @@ widget = {
     const base = { ...root, align: "leading", spacing: 0 };
 
     if (f === "small") {
-      return VStack(base, sign(ctx, W, 74, 34, null), Spacer({ minLength: 4 }),
-        old ? meta(15) : second("À envoyer", 15, { ...LEFT, height: 18 }),
-        t(num(s.attente, loc) + " mails", 20, "semibold", { ...LEFT, height: 24 }));
+      return VStack(base, sign(ctx, W, 62, 28, null), Spacer({ minLength: 4 }),
+        old ? meta(13) : Spacer({ minLength: 16, maxHeight: 16 }), Spacer({ minLength: 4 }), videoBtn(W, 36, "court"));
     }
     if (f === "medium") {
       const rh = (H - 16 - 4) / 3;
-      return HStack({ ...base, spacing: 16 }, sign(ctx, 170, H, 34, "short"),
+      return HStack({ ...base, spacing: 16 }, VStack({ spacing: 8, width: 170 }, sign(ctx, 170, H - 48, 28, null), videoBtn(170, 40, "long")),
         VStack({ spacing: 0, maxWidth: "infinity", maxHeight: "infinity" }, meta(13), Spacer({ minLength: 4 }), [rows[0], rows[1], rows[3]].map(r => row(r, rh, 13, true))));
     }
     if (f === "extraWide") {
-      const left = VStack({ spacing: 12, width: (W - 32) / 2, maxHeight: "infinity", align: "leading" }, sign(ctx, (W - 32) / 2, 96, 34, "long"), meta(15), funnel(s, loc, (W - 32) / 2));
+      const left = VStack({ spacing: 12, width: (W - 32) / 2, maxHeight: "infinity", align: "leading" }, HStack({ spacing: 12, height: 96 }, sign(ctx, (W - 32) / 2 - 100, 96, 34, "long"), videoBtn(88, 96, "haut")), meta(15), funnel(s, loc, (W - 32) / 2));
       const right = VStack({ spacing: 0, width: (W - 32) / 2, maxHeight: "infinity" }, rows.map(r => row(r, H / 7, 15, false)));
       return HStack({ ...base, spacing: 32 }, left, right);
     }
     const xl = f === "extraLarge", rh = xl ? 29 : (H - 100 - 16 - 18 - 8) / 7;
-    return VStack(base, sign(ctx, W, 100, 34, "long"), Spacer({ minLength: 12, maxHeight: 16 }), meta(15), Spacer({ minLength: 4, maxHeight: 8 }),
+    return VStack(base, HStack({ spacing: 12, height: 100 }, sign(ctx, W - 100, 100, 34, "long"), videoBtn(88, 100, "haut")), Spacer({ minLength: 12, maxHeight: 16 }), meta(15), Spacer({ minLength: 4, maxHeight: 8 }),
       rows.map(r => row(r, rh, 15, false)),
       xl ? Spacer({ minLength: 16 }) : null, xl ? funnel(s, loc, W) : null);
   },
