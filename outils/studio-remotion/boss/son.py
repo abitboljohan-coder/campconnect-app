@@ -1,6 +1,6 @@
 # Bande-son originale du « boss du camping », entièrement synthétisée (aucun son du commerce). python3 boss/son.py son.wav
 import numpy as np, sys, wave
-R=44100; N=int(14.5*R); o=np.zeros((N,2)); g=np.random.default_rng(4)
+R=44100; N=int(20*R); o=np.zeros((N,2)); g=np.random.default_rng(4)
 def pose(t,x,v=1,p=0):
     i=int(t*R); x=x[:N-i]; o[i:i+len(x),0]+=x*v*(1-max(0,p)); o[i:i+len(x),1]+=x*v*(1+min(0,p))
 T=lambda d: np.arange(int(d*R))/R
@@ -46,8 +46,19 @@ for i in range(3):
 # boss suivant
 pose(13,boum(1.5),1); pose(13,cuivre([82.4,87.3,123.5],1.45),.5); pose(13,choeur([164.8,174.6,246.9,349.2],1.45,.05),.8)
 for x in np.arange(13.15,14.4,.17): pose(x,cloche(2600,.12),.07,.3)
+# il ose, elle repond
+t=T(1.6); pose(14.5,bas(sum((f*t)%1*2-1 for f in(41.2,61.7)),170)*np.minimum(t/.1,1)*np.minimum((1.6-t)/.2,1),.2)
+for x in(14.6,14.78): pose(x,boum(.25,55),.5)
+for i,f in enumerate((440,554.4,659.3)): pose(14.88+i*.1,pince(f),.24,(i-1)*.3)
+pose(16.45,cloche(1318.5),.3); pose(16.5,humeur(230,330,.4),1.3); pose(16.45,choeur([220,277.2,329.6],1.2,.1),.5)
+# solitude vaincue : accord final qui se pose
+d=2.5; n=T(d); c=bas(g.normal(size=len(n)),500)*.10
+for _ in range(60): i=g.integers(0,len(n)-900); c[i:i+700]+=g.normal(size=700)*np.exp(-np.arange(700)/g.integers(25,130))*g.random()*.35
+pose(17.5,c,.9); pose(17.5,boum(2.2,55),.9); pose(17.5,choeur([146.8,220,293.7,370],1.0,.05),.9); pose(18.35,choeur([110,220,277.2,329.6,440],1.65,.12),1.1)
+pose(17.5,cuivre([73.4,146.8,220,293.7],1.0,.04,1500),.4); pose(18.35,cuivre([110,164.8,220,277.2],1.65,.05,1500),.45); pose(18.35,boum(1.6,55),.7)
+for i,f in enumerate((880,1108.7,1318.5,1760,2217.5)): pose(18.35+i*.11,cloche(f),.15,(-1)**i*.5)
 # petite salle
 L=o.copy()
 for r,a in((.071,.28),(.113,.2),(.187,.14),(.29,.09)): k=int(r*R); o[k:,0]+=L[:-k,1]*a; o[k:,1]+=L[:-k,0]*a
-o=np.tanh(o/np.percentile(np.abs(o),99.7)*1.15)*.88; o[-1300:]*=np.linspace(1,0,1300)[:,None]
+o=np.tanh(o/np.percentile(np.abs(o),99.7)*1.15)*.88; o[-22000:]*=np.linspace(1,0,22000)[:,None]
 w=wave.open(sys.argv[1],'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((o*32767).astype('<i2').tobytes())
