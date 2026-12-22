@@ -75,7 +75,7 @@ Modifier email et mot de passe du compte gérant. Générer et télécharger le 
 | Essentiel | **790 € / an** | Jusqu'à 200 emplacements |
 | Premium | **1 290 € / an** | 200+ emplacements |
 
-**Offre pilote saison 2026 : GRATUIT** — 3 campings sélectionnés, déployé en 48h, accompagnement personnalisé toute la saison.
+**Offre pilote saison 2027 : GRATUIT** — 5 campings recherchés, déployé en 48h, accompagnement personnalisé toute la saison.
 
 Toutes les formules incluent : app branded (logo + couleurs), dashboard gérant, support, mises à jour.
 
@@ -177,4 +177,4 @@ Déploiement via `python deploy.py [fichier.html]` → GitHub Pages.
 - [ ] Export des données vacanciers (CSV)
 - [ ] Clé Resend en variable d'environnement Vercel
 - [ ] RLS Supabase (sécurisation des tables)
-- [ ] Pilote saison 2026 — 3 campings pionniers
+- [ ] Pilote saison 2027 — 5 campings recherchés (aucun client à ce jour)

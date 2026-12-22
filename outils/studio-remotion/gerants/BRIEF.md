@@ -21,6 +21,10 @@ Changer à chaque fois le format, le décor et le type d'accroche. Imaginer 5 co
 
 **Histoires muettes (12 s, sans piste audio, coupes sur 120 BPM) :** une histoire = un fichier dans `histoires/` (liste de plans `[début, dessin(t, version)]`), à déclarer dans `histoires/page.jsx`. Contrôle : `node histoires/rendre.mjs <id> planche.jpg 0,1.4,0b` (`b` = accroche B). Rendu A + B + miniature : `node histoires/rendre.mjs <id> <dossier>`.
 
+**Leçon du 22/12/2026 (Johan) :** les 5 histoires muettes sont jugées « pas top » : même dessin plat, même rythme sage. Ce qu'il préfère : la vidéo GTA 6. Donc partir d'un univers connu de tous (jeu, film, télé), en changer à chaque vidéo, image spectaculaire, blague dès la 1re seconde. Ne pas refaire de dessin plat par défaut.
+
+**Boss du camping (3D, 14,5 s, son original) :** `boss/` : `monde.js` (décor, personnages et feu en Three.js), `film.js` (plans), `son.py` (bande-son), `node boss/rendre.mjs planche.jpg 0,1.4,…` puis `python3 boss/son.py son.wav && node boss/rendre.mjs film.mp4 son.wav` (environ 2 min 30). Univers original : aucun logo, nom ni personnage de jeu existant.
+
 **Pistes :** faux JT, bande-annonce, enquête policière, notes vocales, météo, télé-achat, tuto absurde, tribunal, POV.
 
 ## Structure
