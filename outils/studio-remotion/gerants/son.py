@@ -69,7 +69,21 @@ def tonnerre():
     u = T(1.8); return bande(bruit(1.8), 35, 220) * np.exp(-u * 2.2) * np.minimum(1, u * 30) * 3
 def grillon():
     u = T(1.9); return np.sin(2 * np.pi * 4300 * u) * (np.sin(2 * np.pi * 26 * u) > .2) * ((u % .62) < .3) * .22
-SONS = dict(souffle=(souffle, .5), cloche=(cloche, .4), ding=(ding, .42), pop=(pop, .6), gong=(gong, .7), etincelles=(etincelles, .5), boing=(boing, .55), pluie=(pluie, .5), tonnerre=(tonnerre, .6), grillon=(grillon, .8))
+def feuillage():
+    x = np.zeros(int(.8 * SR))
+    for d in (0, .16, .3, .47): c = bande(bruit(.2), 1500, 8000) * np.sin(np.pi * T(.2) / .2) ** 2; a = int(d * SR); x[a:a + len(c)] += c
+    return x
+def pas():
+    x = np.zeros(int(.9 * SR))
+    for d in (0, .26, .52): c = bande(bruit(.09), 90, 900) * np.exp(-T(.09) * 45) * 2; a = int(d * SR); x[a:a + len(c)] += c
+    return x
+def chute():
+    a, c = T(.32), T(.5); return np.concatenate([np.sin(2 * np.pi * (1250 * a - 1400 * a ** 2)) * .4, (np.sin(2 * np.pi * (95 * c - 40 * c ** 2)) + bande(bruit(.5), 60, 1200)) * np.exp(-c * 11) * 1.5])
+def oiseaux():
+    x = np.zeros(int(2.4 * SR))
+    for d, f in ((.1, 2600), (.32, 3100), (1.2, 2300), (1.38, 2900), (1.56, 2500)): u = T(.15); a = int(d * SR); x[a:a + len(u)] += np.sin(2 * np.pi * (f * u + 1800 * u ** 2)) * np.sin(np.pi * u / .15) ** 2
+    return x * .5
+SONS = dict(feuillage=(feuillage, .45), pas=(pas, .8), chute=(chute, .75), oiseaux=(oiseaux, .3), souffle=(souffle, .5), cloche=(cloche, .4), ding=(ding, .42), pop=(pop, .6), gong=(gong, .7), etincelles=(etincelles, .5), boing=(boing, .55), pluie=(pluie, .5), tonnerre=(tonnerre, .6), grillon=(grillon, .8))
 fx = np.zeros(N)
 for ref, dec, s in film['bruits']:
     f, g = SONS[s]; pose(fx, f(), temps[ref][0] - .08 + dec, g)
@@ -85,6 +99,17 @@ MAJ = [(38, 45, [62, 66, 69]), (43, 50, [62, 67, 71]), (45, 52, [61, 64, 69]), (
 bascule = temps.get('offre', [duree])[0]
 MEL = [[0, None, 2, 1, None, 2, None, 1], [None, 2, None, 1, 0, None, 1, None]]
 k = 0
+if film.get('ambiance') == 'safari':  # kalimba, tambour et maracas ; silence comique après la chute
+    b = 60 / 104; MOTIF = [0, None, 7, 12, None, 9, 7, None, 4, None, 7, 9, 12, None, 7, 4]
+    trou = (temps['p2'][0] + .3, temps['a1'][0] - .1)
+    for i in range(int(duree / (b / 4))):
+        t0 = i * b / 4
+        if trou[0] < t0 < trou[1]: continue
+        n = MOTIF[i % 16]; base = [57, 57, 62, 64][(i // 16) % 4]
+        if n is not None: u = T(.5); pose(mus, (np.sin(2 * np.pi * midi(base + n) * u) + .35 * np.sin(2 * np.pi * midi(base + n) * 5.4 * u) * np.exp(-u * 30)) * np.exp(-u * 9), t0, .3)
+        if i % 8 in (0, 3, 6): u = T(.35); pose(mus, np.sin(2 * np.pi * (70 * u + 6 * np.exp(-u * 18))) * np.exp(-u * 11), t0, .6)
+        pose(mus, bande(bruit(.05), 5000, 13000) * np.exp(-T(.05) * 70), t0, .1 if i % 2 else .05)
+    k = 10 ** 6
 while k * b * 4 < duree:
     m0 = k * b * 4; g = MAJ if m0 >= bascule - b * 2 else MIN; bas, qui, acc = g[k % 4]
     for q in range(4): pose(mus, pizz(midi(bas if q % 2 == 0 else qui), .5), m0 + q * b, .42)

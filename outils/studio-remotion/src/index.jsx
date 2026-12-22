@@ -13,10 +13,12 @@ const exemple = {
   music: null,
 };
 
+import { Safari, dureeSafari } from './gerants/Safari.jsx';
 const Root = () => (<>
   <Composition id="Pub" component={Pub} width={1080} height={1920} fps={30}
     durationInFrames={dureePub(exemple)} defaultProps={exemple}
     calculateMetadata={({ props }) => ({ durationInFrames: dureePub(props) })} />
+  <Composition id="Safari" component={Safari} width={1080} height={1920} fps={30} durationInFrames={dureeSafari} />
   <Composition id="Horoscope" component={Horoscope} width={1080} height={1920} fps={30} durationInFrames={dureeHoroscope} />
 </>);
 registerRoot(Root);

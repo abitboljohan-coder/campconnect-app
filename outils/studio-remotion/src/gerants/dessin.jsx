@@ -4,9 +4,9 @@ export const C = { foret: '#23423A', creme: '#F4EFE6', saumon: '#E8604F', lime: 
 const sombre = (hex, k) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
 
 // Tête, centrée en (0,0), rayon ~62. coupe : court | long | chauve | bob | casquette | turban
-export const Tete = ({ id, t = 0, peau = '#EDB48C', cheveux = '#4A2E1F', coupe = 'court', expr = 'content', parle = false, regard = [0, 0], moustache, lunettes, cils, couvre = C.saumon }) => {
+export const Tete = ({ id, t = 0, peau = '#EDB48C', cheveux = '#4A2E1F', coupe = 'court', expr = 'content', parle = false, regard = [0, 0], moustache, lunettes, cils, couvre = C.saumon, dort }) => {
   const omb = sombre(peau, 0.82), trait = sombre(peau, 0.5);
-  const cligne = (t + id.length * 0.37) % 2.9 < 0.12 ? 0.08 : 1;
+  const cligne = dort || ((t + id.length * 0.37) % 2.9 < 0.12 ? 0.08 : 1);
   const bouche = parle ? 5 + 9 * Math.abs(Math.sin(t * 17) * Math.sin(t * 7.3 + 1)) : 0;
   const s = { content: [0, 0], las: [7, 8], etonne: [-12, -12], fache: [12, 3], inquiet: [-8, -4] }[expr];
   const ouv = expr === 'las' ? 0.6 : expr === 'etonne' ? 1.2 : 1;
