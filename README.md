@@ -90,7 +90,7 @@ Un camping de test est disponible pour les démos :
 | Camping | Les Pins Verts |
 | Slug | `les-pins-verts` |
 | URL vacancier | https://app.campconnect.fr/join/les-pins-verts |
-| Login gérant | gerant@les-pins-verts.fr / PinsVerts2026! |
+| Login gérant | gerant@les-pins-verts.fr (mot de passe non publié) |
 | URL admin | https://app.campconnect.fr/admin |
 
 Le camping de demo contient 12 animations pré-créées et 4 groupes actifs.

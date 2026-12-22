@@ -208,7 +208,7 @@ END $$;
 -- === 6. GÉRANT DÉMO ==========================================
 -- À faire manuellement dans Dashboard → Authentication → Users → Add user :
 --   Email    : gerant@les-pins-verts.fr
---   Password : PinsVerts2026!
+--   Password : (à choisir, ne jamais l’écrire ici)
 -- Puis lier au camping :
 --
 -- INSERT INTO gerants (user_id, camping_id, email)
