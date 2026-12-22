@@ -109,6 +109,8 @@ dossiers** : ne démarrer que si un changement touche `src`, `public`, `ios`,
 **Vérifier que le build est parti** (constat du 22/12/2026) : le dernier départ
 automatique de **Default** date du 3/10/2026. Depuis, aucune fusion n'en a
 déclenché ; les builds de la 1.2.1 et de la 1.2.2 ont été lancés à la main.
+Réglages vus le 22/12 et corrects (workflow actif, Branch Changes sur `main`,
+« Start if any file changes ») : la cause reste inconnue, ne pas les refaire vérifier.
 Cinq minutes après une fusion :
 `gh api repos/abitboljohan-coder/campconnect-app/commits/main/check-runs`
 doit montrer « CampConnect | Default ». Sinon, le dire tout de suite à Johan :
