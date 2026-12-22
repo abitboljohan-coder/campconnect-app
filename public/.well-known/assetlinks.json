@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.campconnect.app",
+      "sha256_cert_fingerprints": [
+        "09:47:97:0F:CE:F1:78:1B:9D:0B:5C:4E:32:47:F4:BC:E8:66:8D:FD:BC:43:C7:62:10:79:F3:A6:C5:08:75:55",
+        "4E:08:88:B2:5F:7D:A2:4A:FB:5E:D5:36:CD:49:2D:08:82:80:3A:16:18:7A:01:0F:3E:0F:9E:4F:27:75:2D:92",
+        "40:59:D8:4B:5D:AC:95:0D:F4:99:11:40:B0:39:51:72:36:87:B9:E0:27:1B:3B:B5:70:96:4C:C1:E4:88:41:CF"
+      ]
+    }
+  }
+]
