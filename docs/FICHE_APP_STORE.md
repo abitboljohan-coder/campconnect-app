@@ -139,8 +139,8 @@ démonstration a été ouvert spécialement pour la revue, sans aucune
 vérification de position : il est accessible depuis n'importe où.
 
 1. Lancez l'application.
-2. Sur le premier écran, cherchez « Les Flots Bleus ».
-3. Sélectionnez-le, saisissez un pseudo, et l'application s'ouvre
+2. Sur le premier écran, touchez « Découvrir la démo ».
+3. L'application s'ouvre, sans formulaire ni compte,
    entièrement : groupes, messagerie, agenda, carte et livret d'accueil.
 
 Signalement et blocage : appui long sur un message du chat ou sur un
