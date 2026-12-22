@@ -106,6 +106,16 @@ dossiers** : ne démarrer que si un changement touche `src`, `public`, `ios`,
 `index.html`, `package.json`, `package-lock.json`, `vite.config.js` ou
 `capacitor.config.json`.
 
+**Vérifier que le build est parti** (constat du 22/12/2026) : le dernier départ
+automatique de **Default** date du 3/10/2026. Depuis, aucune fusion n'en a
+déclenché ; les builds de la 1.2.1 et de la 1.2.2 ont été lancés à la main.
+Cinq minutes après une fusion :
+`gh api repos/abitboljohan-coder/campconnect-app/commits/main/check-runs`
+doit montrer « CampConnect | Default ». Sinon, le dire tout de suite à Johan :
+Xcode Cloud → Lancer un build → **Default** → `main`. Et ne jamais laisser
+`[ci skip]` dans le corps du commit de fusion d'une version : la liste des
+commits que GitHub y recopie peut suffire à bloquer le départ.
+
 Conseil : le workflow **CampConnect** consomme le quota de 25 h/mois pour des
 builds qu'on n'installe pas. Le restreindre, ou le désactiver (App Store
 Connect → Xcode Cloud → Gérer les workflows), supprime la confusion à la source.

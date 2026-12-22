@@ -45,6 +45,9 @@ une **version courte de moins de 500 caractères** (limite de Google Play) :
 Commit, pull request, fusion dans `main` (squash). Xcode Cloud (workflow
 « Default ») compile `main` et l'envoie sur TestFlight.
 
+Cinq minutes après, vérifier que le build est vraiment parti
+(`docs/XCODE_CLOUD.md` §4) avant de dire à Johan d'attendre un email.
+
 ## 5. Ce que tu donnes à Johan
 
 Un message court, en français, avec exactement :
