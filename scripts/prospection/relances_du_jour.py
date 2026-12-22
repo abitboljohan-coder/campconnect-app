@@ -45,7 +45,8 @@ def textes_en(etape, d):  # campings tenus par des anglophones (fiche : langue =
                 f"{hello}\n\nJust following up in one sentence: with CampConnect, your guests see your events "
                 f"and sign up from their phone, with a simple QR code at reception.\n\n"
                 f"I'm looking for a few campsites to use it free of charge for the 2027 season, in exchange for their feedback; "
-                f"I take care of the whole set-up.\n\n"
+                f"I take care of the whole set-up. Now is the easy time to do it: once the season starts, "
+                f"you'll have better things to do.\n\n"
                 f"I can prepare a preview of {nom} in the app, with your own events. Shall I send it? A simple \"yes\" is enough.\n\n{SIGN_EN}")
     return ('Closing the loop',
             f"{hello}\n\nI don't want to clutter your inbox, so I'll close the loop on my side.\n\n"
@@ -62,19 +63,24 @@ def textes(etape, d):
                 f"{bonjour(d)}\n\n{intro}avec CampConnect, vos vacanciers voient vos animations "
                 f"et s'y inscrivent depuis leur téléphone, par un simple QR code à l'accueil.\n\n"
                 f"Je cherche quelques campings pour l'utiliser gratuitement pendant la saison 2027, en échange de leurs retours ; "
-                f"je m'occupe de tout mettre en place.\n\n"
+                f"je m'occupe de tout mettre en place. Autant le faire maintenant, au calme : "
+                f"une fois la saison lancée, vous aurez autre chose à penser.\n\n"
                 f"Je peux vous préparer un aperçu {de(nom)} dans l'app, avec vos propres animations. "
                 f"Je vous l'envoie ? Un simple « oui » suffit.\n\n{SIGN}")
     return ('Je clos le sujet',
             f"{bonjour(d)}\n\nJe ne veux pas vous encombrer, je clos le sujet de mon côté.\n\n"
             f"Si cet hiver, en préparant la saison 2027, vous voulez voir à quoi ressemblerait votre camping dans l'app, "
-            f"répondez simplement « aperçu » et je vous l'envoie.\n\nBonne fin d'année,\n{SIGN}")
+            f"répondez simplement « aperçu » et je vous l'envoie.\n\nBonne préparation de saison,\n{SIGN}")
 
-import re
+# Dernier envoi réel constaté (relevé Mails du 13/12/2026). Un brouillon plus récent n'est pas
+# présumé envoyé : sinon on « relance » des campings qui n'ont jamais reçu le premier mail.
+# À avancer quand un relevé Mails confirme de nouveaux envois.
+DERNIER_ENVOI = '2026-12-01'
+
 def envoye_le(d):  # date d'envoi connue, ou brouillon créé il y a 3 jours (Johan l'envoie entre-temps)
     if d.get('etape') == 'email_envoye': return d.get('date_envoi')
     m = re.search(r'(\d{4}-\d{2}-\d{2})', d.get('note_brouillon') or '')
-    if d.get('etape') == 'a_contacter' and m:
+    if d.get('etape') == 'a_contacter' and m and m.group(1) <= DERNIER_ENVOI:
         return str(dt.date.fromisoformat(m.group(1)) + dt.timedelta(days=3))
 
 def vivant(d):  # toujours sans réponse, adresse valide, pas en pause
@@ -84,7 +90,7 @@ def vivant(d):  # toujours sans réponse, adresse valide, pas en pause
 
 choix = []
 for k, d in prospects.items():   # clôtures d'abord (J+11 après la relance), puis relances (J+4 après le 1er mail)
-    if vivant(d) and f'{k}-r1' in relances and f'{k}-r2' not in relances and age(relances[f'{k}-r1'].get('date')) >= 11:
+    if vivant(d) and f'{k}-r1' in relances and f'{k}-r2' not in relances and relances[f'{k}-r1'].get('date', '') <= DERNIER_ENVOI and age(relances[f'{k}-r1'].get('date')) >= 11:
         choix.append((0, relances[f'{k}-r1']['date'], k, 'r2'))
 for k, d in prospects.items():
     if vivant(d) and f'{k}-r1' not in relances and age(envoye_le(d)) >= 4:
