@@ -4,7 +4,7 @@ export const C = { foret: '#23423A', creme: '#F4EFE6', saumon: '#E8604F', lime: 
 const sombre = (hex, k) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
 
 // Tête, centrée en (0,0), rayon ~62. coupe : court | long | chauve | bob | casquette | turban
-export const Tete = ({ id, t = 0, peau = '#EDB48C', cheveux = '#4A2E1F', coupe = 'court', expr = 'content', parle = false, regard = [0, 0], moustache, lunettes, cils, couvre = C.saumon, dort }) => {
+export const Tete = ({ id, t = 0, peau = '#EDB48C', cheveux = '#4A2E1F', coupe = 'court', expr = 'content', parle = false, regard = [0, 0], moustache, lunettes, cils, couvre = C.saumon, dort, tourne = 0 }) => {
   const omb = sombre(peau, 0.82), trait = sombre(peau, 0.5);
   const cligne = dort || ((t + id.length * 0.37) % 2.9 < 0.12 ? 0.08 : 1);
   const bouche = parle ? 5 + 9 * Math.abs(Math.sin(t * 17) * Math.sin(t * 7.3 + 1)) : 0;
@@ -18,6 +18,7 @@ export const Tete = ({ id, t = 0, peau = '#EDB48C', cheveux = '#4A2E1F', coupe =
       <ellipse cx="-61" cy="6" rx="12" ry="17" fill={omb} /><ellipse cx="61" cy="6" rx="12" ry="17" fill={omb} />
       <path d="M-60 -22C-60 -92 60 -92 60 -22C60 24 48 66 0 78C-48 66 -60 24 -60 -22Z" fill={`url(#p${id})`} />
       <path d="M60 -22C60 24 48 66 0 78C34 50 44 10 40 -60C54 -50 60 -38 60 -22Z" fill={omb} opacity=".45" />
+      <g transform={`translate(${tourne * 15} 0)`}>
       <ellipse cx="-34" cy="30" rx="14" ry="9" fill="#E8604F" opacity=".25" /><ellipse cx="34" cy="30" rx="14" ry="9" fill="#E8604F" opacity=".25" />
       {[-1, 1].map(c => <g key={c}>
         <ellipse cx={c * 24} cy="2" rx="14" ry={16 * ouv * cligne} fill="#fff" />
@@ -32,6 +33,9 @@ export const Tete = ({ id, t = 0, peau = '#EDB48C', cheveux = '#4A2E1F', coupe =
         : <path d={expr === 'las' ? 'M-16 52Q0 46 16 52' : 'M-17 55Q0 41 17 55'} stroke={trait} strokeWidth="5" fill="none" strokeLinecap="round" />}
       {cils ? [-1, 1].map(c => <g key={c}><path d={`M${c * 36} ${-8 * cligne}L${c * 50} ${-18 * cligne}M${c * 39} -1L${c * 53} -5`} stroke={trait} strokeWidth="4.5" strokeLinecap="round" /><path d={`M${c * 24 - 14} ${-12 * cligne}Q${c * 24} -30 ${c * 24 + 14} ${-12 * cligne}Z`} fill={C.turquoise} opacity=".55" /></g>) : null}
       {moustache ? <path d="M0 34C-12 30 -28 36 -34 46C-18 48 -6 46 0 40C6 46 18 48 34 46C28 36 12 30 0 34Z" fill={`url(#h${id})`} /> : null}
+      </g>
+      {coupe === 'chignon' ? <g fill={`url(#h${id})`}><circle cx="0" cy="-112" r="34" /><path d="M-66 2C-80 -76 -40 -104 0 -102C40 -104 80 -76 66 2C60 -34 40 -56 0 -58C-40 -56 -60 -34 -66 2Z" /></g> : null}
+      {coupe === 'bonnet' ? <g><path d="M-66 -14C-72 -112 72 -112 66 -14C40 -34 -40 -34 -66 -14Z" fill={couvre} /><path d="M20 -86C52 -78 68 -50 66 -14L44 -24C48 -50 40 -72 20 -86Z" fill={sombre(couvre, 0.82)} /></g> : null}
       {coupe === 'court' ? <path d="M-65 -8C-74 -78 -34 -106 8 -100C54 -98 72 -60 65 -8C58 -28 54 -44 40 -52C14 -44 -22 -46 -44 -56C-56 -42 -60 -26 -65 -8Z" fill={`url(#h${id})`} /> : null}
       {coupe === 'long' ? <path d="M-68 14C-80 -80 -34 -108 4 -102C50 -104 78 -70 68 14C60 -26 44 -48 14 -58C-18 -48 -54 -34 -68 14Z" fill={`url(#h${id})`} /> : null}
       {coupe === 'chauve' ? <path d="M-64 -4C-70 -24 -66 -40 -58 -50C-56 -32 -58 -18 -64 -4ZM64 -4C70 -24 66 -40 58 -50C56 -32 58 -18 64 -4Z" fill={`url(#h${id})`} /> : null}
@@ -60,25 +64,25 @@ export const Bras = ({ e, m, sens = 1, peau, manche, l = 108, doigt }) => {
 };
 
 // Personnage debout, pieds en (0,0), ~690 de haut.
-export const Perso = ({ id, t = 0, x = 0, y = 0, k = 1, miroir, haut = C.saumon, bas = '#3C5A72', peau = '#EDB48C', mainG = [-120, -290], mainD = [120, -290], sensG = 1, sensD = -1, doigtD, doigtG, ventre = 0, chaussettes, badge, motif, tete = {}, penche = 0, devant, jambes = true }) => {
+export const Perso = ({ id, t = 0, x = 0, y = 0, k = 1, miroir, haut = C.saumon, bas = '#3C5A72', peau = '#EDB48C', mainG = [-120, -290], mainD = [120, -290], sensG = 1, sensD = -1, doigtD, doigtG, ventre = 0, chaussettes, badge, motif, tete = {}, penche = 0, devant, jambes = true, marche, assis, enfant, nu }) => {
   const r = Math.sin(t * 2.4 + id.length) * 3, omb = sombre(haut, 0.8);
   return (
     <g transform={`translate(${x} ${y}) scale(${miroir ? -k : k} ${k})`}>
-      {jambes ? <g><ellipse cx="0" cy="4" rx="120" ry="18" fill="#0b1a15" opacity=".25" />
-        {[-1, 1].map(c => <g key={c}>
+      {assis ? <g>{[-1, 1].map(c => <g key={c}><path d={`M${c * 56} -150L${c * 60} -22`} stroke={sombre(peau, c > 0 ? 0.84 : 0.97)} strokeWidth="38" strokeLinecap="round" /><path d={`M${c * 60 - 30} 0C${c * 60 - 32} -32 ${c * 60 + 22} -36 ${c * 60 + 34} -10L${c * 60 + 34} 0Z`} fill="#5a3b28" /><path d={`M${c * 10} -222Q${c * 100} -232 ${c * 92} -150Q${c * 56} -126 ${c * 20} -150Z`} fill={c > 0 ? sombre(bas, 0.86) : bas} /></g>)}</g> : jambes ? <g><ellipse cx="0" cy="4" rx="120" ry="18" fill="#0b1a15" opacity=".25" />
+        {[-1, 1].map(c => <g key={c} transform={marche === undefined ? undefined : `rotate(${Math.sin(marche + (c > 0 ? Math.PI : 0)) * 20} ${c * 38} -200)`}>
           <path d={`M${c * 38} -190L${c * 42} -22`} stroke={sombre(peau, c > 0 ? 0.84 : 0.97)} strokeWidth="40" strokeLinecap="round" />
           {chaussettes ? <path d={`M${c * 41} -84L${c * 42} -26`} stroke="#F4EFE6" strokeWidth="43" strokeLinecap="butt" /> : null}
           <path d={`M${c * 42 - 30} 0C${c * 42 - 32} -32 ${c * 42 + 22} -36 ${c * 42 + 34} -10L${c * 42 + 34} 0Z`} fill={chaussettes ? '#F4EFE6' : peau} />
           <path d={`M${c * 42 - 34} 2H${c * 42 + 38}V-8H${c * 42 - 34}Z`} fill="#5a3b28" /><path d={`M${c * 42 - 14} -8Q${c * 42} -40 ${c * 42 + 22} -8`} stroke="#5a3b28" strokeWidth="11" fill="none" />
         </g>)}
         <path d="M-78 -300H78L84 -150Q44 -136 6 -152L0 -220L-6 -152Q-44 -136 -84 -150Z" fill={bas} /><path d="M20 -300H78L84 -150Q60 -140 40 -144Z" fill={sombre(bas, 0.78)} opacity=".7" /></g> : null}
-      <g transform={`rotate(${penche} 0 -290) translate(0 ${r * 0.6})`}>
+      <g transform={`rotate(${penche} 0 -290) translate(0 ${r * 0.6 + (assis ? 84 : 0)})`}>
         <path d={`M-30 -505C-84 -500 -102 -474 -98 -440L${-84 - ventre} -330L-82 -276Q0 -258 82 -276L${84 + ventre} -330L98 -440C102 -474 84 -500 30 -505Z`} fill={haut} />
         {motif ? <g fill={motif} opacity=".8">{[[-60, -440], [10, -410], [60, -450], [-40, -360], [44, -345], [-8, -310], [-66, -300], [70, -300]].map(([a, b], i) => <path key={i} d={`M${a} ${b - 14}Q${a + 14} ${b} ${a} ${b + 14}Q${a - 14} ${b} ${a} ${b - 14}M${a - 14} ${b}Q${a} ${b + 12} ${a + 14} ${b}Q${a} ${b - 12} ${a - 14} ${b}`} />)}</g> : null}
         <path d={`M44 -503C84 -498 102 -474 98 -440L${84 + ventre} -330L82 -276Q50 -266 30 -264Q66 -380 44 -503Z`} fill={omb} opacity=".55" />
-        <path d="M-26 -540V-500Q0 -472 26 -500V-540Z" fill={sombre(peau, 0.84)} /><path d="M-34 -508L0 -470L34 -508L46 -498L16 -452L0 -470L-16 -452L-46 -498Z" fill={sombre(haut, 1.18)} />
+        <path d="M-26 -540V-500Q0 -472 26 -500V-540Z" fill={sombre(peau, 0.84)} />{nu ? null : <path d="M-34 -508L0 -470L34 -508L46 -498L16 -452L0 -470L-16 -452L-46 -498Z" fill={sombre(haut, 1.18)} />}
         {badge ? <g><rect x="28" y="-420" width="52" height="30" rx="7" fill="#F4EFE6" /><path d="M36 -410H70M36 -400H60" stroke={C.foret} strokeWidth="4" /></g> : null}
-        <g transform={`translate(0 -590) rotate(${Math.sin(t * 1.9 + id.length * 2) * 2.5})`}><Tete id={id} t={t} peau={peau} {...tete} /></g>
+        <g transform={`translate(0 -590) rotate(${Math.sin(t * 1.9 + id.length * 2) * 2.5})`}><g transform={enfant ? 'translate(0 -14) scale(1.34)' : undefined}><Tete id={id} t={t} peau={peau} {...tete} /></g></g>
         <Bras e={[-86, -462]} m={mainG} sens={sensG} peau={peau} manche={haut} doigt={doigtG} />
         <Bras e={[86, -462]} m={mainD} sens={sensD} peau={peau} manche={omb} doigt={doigtD} />
         {devant}

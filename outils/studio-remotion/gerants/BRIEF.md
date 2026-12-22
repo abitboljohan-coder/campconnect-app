@@ -17,7 +17,9 @@ Cible : gérants de camping. Ton : drôle, humain, jamais corporate.
 ## Variété
 Changer à chaque fois le format, le décor et le type d'accroche. Imaginer 5 concepts, garder la meilleure accroche, tenir compte de la saison et des tendances.
 
-**Déjà faits, à ne pas refaire :** trouve le gérant, tu préfères, histoire de Léo, 5 types de vacanciers, swipe ton camping, ce qui nous manque, red/green flags, jeu vidéo, GTA, lettre au Père Noël, gérant en hiver, 1997 vs 2027, horoscope 2027 (22/12/2026), **documentaire animalier « fait le mort » (22/12/2026)**.
+**Déjà faits, à ne pas refaire :** trouve le gérant, tu préfères, histoire de Léo, 5 types de vacanciers, swipe ton camping, ce qui nous manque, red/green flags, jeu vidéo, GTA, lettre au Père Noël, gérant en hiver, 1997 vs 2027, horoscope 2027 (22/12/2026), **documentaire animalier « fait le mort » (22/12/2026)**, le n°5 de la famille, sonnettes d'accueil, bonnes résolutions, et les 5 histoires muettes du 22/12/2026 : papa seul à la plage (« Encore 5 minutes »), ballon envoyé « Exprès », dispute des piquets, les deux chaises de Mamie, « Quatre bonjours ».
+
+**Histoires muettes (12 s, sans piste audio, coupes sur 120 BPM) :** une histoire = un fichier dans `histoires/` (liste de plans `[début, dessin(t, version)]`), à déclarer dans `histoires/page.jsx`. Contrôle : `node histoires/rendre.mjs <id> planche.jpg 0,1.4,0b` (`b` = accroche B). Rendu A + B + miniature : `node histoires/rendre.mjs <id> <dossier>`.
 
 **Pistes :** faux JT, bande-annonce, enquête policière, notes vocales, météo, télé-achat, tuto absurde, tribunal, POV.
 

@@ -1,0 +1,12 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
+import { chateau } from './chateau.jsx';
+import { expres } from './expres.jsx';
+import { piquets } from './piquets.jsx';
+import { chaises } from './chaises.jsx';
+import { bonjours } from './bonjours.jsx';
+const H = { chateau, expres, piquets, chaises, bonjours }, r = createRoot(document.getElementById('r'));
+window.duree = i => H[i].duree;
+window.pret = Promise.all([...['groupes', 'chat', 'agenda'].map(f => { const m = new Image(); m.src = `../public/gerants/${f}.jpg`; return m.decode(); }), document.fonts.ready]);
+window.seek = async (i, t, v) => { const h = H[i], p = [...h.plans].reverse().find(p => t >= p[0] - 1e-6); flushSync(() => r.render(<svg viewBox="0 0 1080 1920" width="1080" height="1920">{p[1](t - p[0], v, t)}</svg>)); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); };
