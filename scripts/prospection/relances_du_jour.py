@@ -72,16 +72,11 @@ def textes(etape, d):
             f"Si cet hiver, en préparant la saison 2027, vous voulez voir à quoi ressemblerait votre camping dans l'app, "
             f"répondez simplement « aperçu » et je vous l'envoie.\n\nBonne préparation de saison,\n{SIGN}")
 
-# Dernier envoi réel constaté (relevé Mails du 13/12/2026). Un brouillon plus récent n'est pas
-# présumé envoyé : sinon on « relance » des campings qui n'ont jamais reçu le premier mail.
-# À avancer quand un relevé Mails confirme de nouveaux envois.
-DERNIER_ENVOI = '2026-12-01'
-
-def envoye_le(d):  # date d'envoi connue, ou brouillon créé il y a 3 jours (Johan l'envoie entre-temps)
-    if d.get('etape') == 'email_envoye': return d.get('date_envoi')
-    m = re.search(r'(\d{4}-\d{2}-\d{2})', d.get('note_brouillon') or '')
-    if d.get('etape') == 'a_contacter' and m and m.group(1) <= DERNIER_ENVOI:
-        return str(dt.date.fromisoformat(m.group(1)) + dt.timedelta(days=3))
+# Envois réels lus dans la boîte (releve_boite.py, à lancer juste avant). Sans ce fichier, on s'arrête :
+# un brouillon n'est jamais présumé envoyé, sinon on « relance » un camping qui n'a rien reçu.
+ENVOIS = json.load(open(os.environ.get('ENVOYES_FICHIER', f'{S}/boite/envoyes.json')))
+def jours_envoi(d): return ENVOIS.get((d.get('email') or '').lower(), [])
+def envoye_le(d): return jours_envoi(d)[-1] if jours_envoi(d) and d.get('etape') in ('a_contacter', 'email_envoye') else None
 
 def vivant(d):  # toujours sans réponse, adresse valide, pas en pause
     if not envoye_le(d) or not d.get('email'): return False
@@ -89,11 +84,11 @@ def vivant(d):  # toujours sans réponse, adresse valide, pas en pause
     return not (pd and pd[:10] > date)
 
 choix = []
-for k, d in prospects.items():   # clôtures d'abord (J+11 après la relance), puis relances (J+4 après le 1er mail)
-    if vivant(d) and f'{k}-r1' in relances and f'{k}-r2' not in relances and relances[f'{k}-r1'].get('date', '') <= DERNIER_ENVOI and age(relances[f'{k}-r1'].get('date')) >= 11:
+for k, d in prospects.items():   # clôtures d'abord (J+11 après l'envoi réel de la relance), puis relances (J+4 après le 1er mail)
+    if vivant(d) and f'{k}-r1' in relances and f'{k}-r2' not in relances and len(jours_envoi(d)) == 2 and age(envoye_le(d)) >= 11:
         choix.append((0, relances[f'{k}-r1']['date'], k, 'r2'))
 for k, d in prospects.items():
-    if vivant(d) and f'{k}-r1' not in relances and age(envoye_le(d)) >= 4:
+    if vivant(d) and f'{k}-r1' not in relances and len(jours_envoi(d)) == 1 and age(envoye_le(d)) >= 4:
         choix.append((1, envoye_le(d), k, 'r1'))
 choix = sorted(choix)[:N]
 
