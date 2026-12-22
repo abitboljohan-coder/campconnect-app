@@ -1,6 +1,7 @@
 import React from 'react';
 import { Composition, registerRoot } from 'remotion';
 import { Pub, dureePub } from './Pub.jsx';
+import { Horoscope, dureeHoroscope } from './gerants/Horoscope.jsx';
 
 const exemple = {
   theme: { a: '#0e8a68', b: '#0b4d3c', c: '#ffb547' },
@@ -12,9 +13,10 @@ const exemple = {
   music: null,
 };
 
-const Root = () => (
+const Root = () => (<>
   <Composition id="Pub" component={Pub} width={1080} height={1920} fps={30}
     durationInFrames={dureePub(exemple)} defaultProps={exemple}
     calculateMetadata={({ props }) => ({ durationInFrames: dureePub(props) })} />
-);
+  <Composition id="Horoscope" component={Horoscope} width={1080} height={1920} fps={30} durationInFrames={dureeHoroscope} />
+</>);
 registerRoot(Root);
