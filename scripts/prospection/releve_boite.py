@@ -30,7 +30,11 @@ if __name__ == '__main__':
     while debut < demain:
         fin = min(debut + dt.timedelta(days=14), demain); tranches.append(('Sent', str(debut), str(fin))); debut = fin - dt.timedelta(days=1) if fin < demain else fin
     recus = [(d, str(jour - dt.timedelta(days=jours)), str(demain), 100, 1200) for d in ('INBOX', 'Spam')]
+    fr = f'{S}/boite/recus.json'; ecrivains = set(json.load(open(fr))) if os.path.exists(fr) else None
+    if ecrivains is None:   # premier passage : tous ceux qui ont écrit depuis octobre
+        ecrivains = {adresse(m['de']) for d in ('INBOX', 'Spam') for m in lire(d, '2026-10-01', str(demain), 300, 20)}
     with ThreadPoolExecutor(3) as ex: res = list(ex.map(lambda t: lire(*t), recus + tranches))
+    json.dump(sorted(ecrivains | {adresse(m['de']) for r in res[:2] for m in r}), open(fr, 'w'), ensure_ascii=False)  # lu par envoyer_du_jour.py
     for m in sum(res[2:], []):
         a = adresse(m['a'])
         if a: envois[a] = sorted(set(envois.get(a, [])) | {m['date'][:10]})
