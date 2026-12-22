@@ -13,3 +13,25 @@ La clé et l'URL du webhook ne sont **jamais** dans le dépôt : elles sont lues
 `cle-brouillon.txt` et `hook-brouillon.txt` à côté du script (ou dans les fichiers
 désignés par `CLE_BROUILLON_FICHIER` et `HOOK_BROUILLON_FICHIER`). Si elles sont perdues,
 les reprendre dans le scénario Make 9909743 (filtre du module 2 et adresse du webhook).
+
+## Lire la boîte contact@campconnect.fr (depuis le 22/12/2026)
+
+`releve_boite.py AAAA-MM-JJ [jours]` lit la boîte par le scénario Make 9909743, sans PC ni navigateur. Rien n'est
+marqué comme lu, rien n'est envoyé. Il écrit `boite/envoyes.json`, obligatoire avant `relances_du_jour.py` : une
+relance ne part que si le mail précédent figure vraiment dans « Envoyés ».
+
+- Clé de lecture : `cle-lecture.txt`, hors dépôt (filtre du module « Lire la boîte » du scénario).
+- Brouillon avec pièce jointe : ajouter les champs `pj_nom` et `pj` (fichier en base64) à l'appel habituel.
+- Corbeille : `action=corbeille` + `id`, uniquement pour un brouillon (récupérable dans la corbeille).
+- L'envoi n'est pas branché : il faudrait une connexion SMTP dans Make et l'accord de Johan.
+
+## Envoyer les brouillons (accord de Johan du 22/12/2026)
+
+`envoyer_du_jour.py AAAA-MM-JJ <prospects> [nombre] [--affiches] [--essai]` envoie des brouillons existants par le même
+scénario Make (route « Brouillon à envoyer », clé d'envoi séparée, fichier `cle-envoi.txt` hors dépôt). Le mail part de
+contact@campconnect.fr, va dans « Envoyés », et le brouillon passe à la corbeille.
+
+- Seulement les premiers mails, à partir du 5/01/2027, en semaine, 15 par jour au plus (7 par défaut : quota Make gratuit).
+- Écartés : refus et STOP, camping qui a déjà écrit, adresse déjà contactée, brouillons « Re: » de Johan, vœux périmés.
+- Relances, « Je clos le sujet » et réponses restent en brouillon : l'accord ne les couvre pas.
+- Lancer `releve_boite.py` le matin même, puis `--essai` avant chaque envoi réel. Pour tout arrêter : « stop les envois ».

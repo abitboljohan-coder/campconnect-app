@@ -1,0 +1,8 @@
+{"level": 2, "use": "office", "core": "Days left before the Google Play deadline (18 Jan), mail drafts waiting to send, new prospects and follow-ups today, real app users and managers, paying campings (0), next action", "asked": "", "theme": false, "build": "digest",
+"things": ["pitch number post", "reception notice board", "trail marker", "tent", "campsite map", "key tag"],
+"ideas": [
+ {"name": "Pitch post", "body": "a green wooden pitch marker post holding the hero number, pine green ground", "holds": "post shows days left before Play deadline; rows show drafts, prospects, users", "detail": "no wood grain, no scene", "own": false, "ground": "#F3F6F2 #1F5C3A #2E7D4F #E8F0EA, dark #0F1A14", "type": "rounded", "rows": "icon, label, value right aligned", "fit": 4, "calm": false},
+ {"name": "Reception board", "body": "a cork-free flat board with pinned cards, each card one metric", "holds": "cards: deadline, drafts, prospects, users", "detail": "no pins drawn, no texture", "own": false, "ground": "#FFFFFF #0B6E6E #F2F7F7, dark #0E1616", "type": "default", "rows": "tile grid 2x2", "fit": 4, "calm": false},
+ {"name": "Trail marker", "body": "trail sign arrows pointing to next action, teal and sand", "holds": "arrow holds next action; small badges hold counts", "detail": "no mountains", "own": false, "ground": "#FBF7EF #0F766E #D97706, dark #161310", "type": "rounded", "rows": "arrow sign rows", "fit": 3, "calm": false},
+ {"name": "Calm card", "body": "white card, ink and grey text, one teal accent for the hero and bars", "holds": "hero countdown, then metric rows", "detail": "no object", "own": false, "ground": "#FFFFFF #111827 #0F766E, dark #111418", "type": "default", "rows": "label left, number right", "fit": 5, "calm": true}
+]}

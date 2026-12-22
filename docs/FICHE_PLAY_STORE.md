@@ -132,8 +132,8 @@ démonstration a été ouvert spécialement pour la revue, sans aucune
 vérification de position : il est accessible depuis n'importe où.
 
 1. Lancez l'application.
-2. Sur le premier écran, cherchez « Les Flots Bleus ».
-3. Sélectionnez-le, saisissez un pseudo, et l'application s'ouvre
+2. Sur le premier écran, touchez « Découvrir la démo ».
+3. L'application s'ouvre, sans formulaire ni compte,
    entièrement : groupes, messagerie, agenda, carte et livret d'accueil.
 ```
 
@@ -192,8 +192,7 @@ Aucun identifiant requis.
 Les campings réels vérifient la présence sur place (GPS ou QR code). Un camping de démonstration est ouvert pour la revue, sans aucune vérification : accessible depuis n'importe où.
 
 1. Lancez l'application.
-2. Cherchez « Les Flots Bleus » sur le premier écran.
-3. Sélectionnez-le et saisissez un pseudo.
+2. Touchez « Découvrir la démo » sur le premier écran : l'app s'ouvre, sans formulaire ni compte.
 
 Tout devient accessible : groupes, messagerie, agenda, carte, livret d'accueil. Pour signaler : appui long sur un message, ou bouton « Signaler ».
 ```

@@ -328,3 +328,12 @@ animation » une fois 50 envois atteints.
 - **Réponses depuis le 28/10** : aucune réponse positive, aucune question ni demande d'aperçu. Un STOP (Les Ourmes, avant le 28/10), des absences (Kérantérec jusqu'au 5/11, Cabestan jusqu'au 1/11).
 - **Décision : on garde le mail tel quel.** Moins de 50 envois confirmés de cette version : la règle « pas de retour, on change » ne s'applique pas encore. On ne change rien aujourd'hui.
 - **Bilan reporté au dimanche 8/11**, après les relevés de 21 h, une fois les envois du 2 au 7/11 comptés. Si toujours aucune réponse positive à 50 envois : changer UNE seule chose (l'objet, ou l'accroche, ou le ciblage), jamais l'offre ni le prix.
+
+## 22/12/2026 · Entrée dans la démo
+
+- Constat : 10 téléphones ont ouvert la 1.2.1, aucun n'a créé de profil. Le bouton démo était sous la liste (invisible
+  sans défiler sur un petit écran), puis un formulaire attendait.
+- Corrigé (à livrer, accord de Johan pour la modification) : bouton remonté, démo ouverte en un geste, plus de clavier
+  au lancement. Conditions affichées sous le bouton.
+- À mesurer chaque dimanche, sans traceur dans l'app : `scripts/sql/lecture_parcours_entree.sql` (ouvertures → entrés →
+  actifs). Référence avant correction, app iPhone et Android, du 7 au 22/12 : 10 ouvertures, 0 entré.

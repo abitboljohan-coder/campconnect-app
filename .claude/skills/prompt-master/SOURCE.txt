@@ -1,0 +1,1 @@
+Source : https://github.com/nidhinjs/prompt-master (v1.8.2, licence MIT), relu le 14/12/2026 : texte seul, aucun script.

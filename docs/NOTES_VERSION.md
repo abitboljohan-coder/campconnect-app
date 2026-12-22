@@ -8,6 +8,28 @@ que l'utilisateur gagne, pas ce que le code fait.
 
 ---
 
+## 1.2.2
+
+### Français
+
+```
+• La démo s'ouvre en un geste : plus de profil à créer pour essayer
+  CampConnect.
+• « Découvrir la démo » est visible dès l'ouverture, même sur un petit
+  téléphone.
+• Écran d'accueil plus simple : le clavier ne s'ouvre plus tout seul.
+```
+
+### English
+
+```
+• The demo opens in one tap: no profile needed to try CampConnect.
+• "Try the demo" is visible as soon as the app opens, even on a small phone.
+• Simpler first screen: the keyboard no longer opens by itself.
+```
+
+---
+
 ## 1.2.1
 
 ### Français

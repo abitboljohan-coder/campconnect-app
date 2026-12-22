@@ -9,7 +9,7 @@ Migration complète pour un nouveau projet Supabase. À jouer une seule fois.
 2. **SQL Editor** → copie-colle `full_migration.sql` → **Run**
 3. **Authentication → Users → Add user** :
    - Email : `gerant@les-pins-verts.fr`
-   - Password : `PinsVerts2026!`
+   - Password : un mot de passe fort, choisi par toi (jamais écrit ici)
 4. **SQL Editor** → joue le bloc INSERT gérant commenté en bas du script
 5. Mettre à jour les env vars :
    - `.env.local` (dev) → `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`

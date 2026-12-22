@@ -1,0 +1,7 @@
+*
+!.gitignore
+!widget.js
+!widget.json
+!data.json
+!task.txt
+!look.json

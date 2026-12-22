@@ -48,3 +48,4 @@ fcm-service-account*.json
 
 # graphify : carte du code régénérée à chaque session, ne pas commiter
 graphify-out/
+videos-du-jour/

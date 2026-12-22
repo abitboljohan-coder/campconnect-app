@@ -1,10 +1,40 @@
 # Stratégie de prospection 2027
 
+## Révision du 22/12/2026 : signer, pas collecter
+
+**Mesure unique** : campings pionniers engagés (affiche posée ou date de pose confirmée).
+
+**Ce que montrent les chiffres**
+- Octobre : environ 183 mails génériques, 0 oui. Du 9/11 au 1/12 : environ 297 premiers
+  mails personnalisés préparés, 3 oui.
+- Les 3 oui viennent de campings de 54 à 65 emplacements ; aucun au-dessus de 80. C'est un
+  signal, pas une preuve (3 réponses).
+- Après le oui, on envoyait un lien et rien d'autre : 3 silences sur 3. **C'est là que ça casse.**
+- Au relevé du 13/12 : aucun envoi depuis le 1/12, 200 brouillons en attente.
+
+**Ce qu'on change**
+1. Après un oui, on montre un travail fini : affiche au nom du camping, soirées déjà
+   saisies, une seule question à corriger. Plus jamais un lien seul.
+2. On commence par les campings de 80 emplacements et moins, tenus par leurs propriétaires,
+   qui organisent des soirées.
+3. On envoie les brouillons existants avant d'en créer d'autres.
+4. Salon IODE, Vannes, 27 et 28 janvier 2027 (entrée gratuite pour les professionnels) :
+   10 conversations préparées.
+
+**Réservoir** : 1 180 campings indépendants avec email affiché sur leur site, collection
+privée `reservoir` du fichier de prospects. Jamais dans ce dépôt, qui est public.
+
+**Points de décision**
+- 15 janvier : aucune réponse des campings tièdes → changer d'approche (visites sur place).
+- 15 février : moins de 2 pionniers engagés → arrêt des mails en volume.
+
+---
+
 **Objectif** : signer 3 à 5 campings pilotes gratuits pour la saison 2027 d'ici le 31 janvier 2027.
 **Indicateur principal** : taux de réponses positives (oui, demande d'appel, demande d'aperçu) par mail envoyé.
 
 ## Cible prioritaire
-- Campings **indépendants**, 3 à 4 étoiles, **150 à 400 emplacements**, avec un programme d'animations.
+- Campings **indépendants**, 3 à 4 étoiles, **80 emplacements et moins d'abord** (révisé le 22/12 ; avant : 150 à 400), avec un programme d'animations.
 - Pas de chaînes ni de groupes (Sandaya, Yelloh!, Capfun, Siblu, Huttopia, etc.).
 - Réseaux d'indépendants (Flower, Airotel, Sites et Paysages…) : acceptés, mais **signalés** dans la fiche. Un camping déjà équipé d'une appli de réseau ou d'un livret numérique a répondu « non » deux fois sur deux : il faut le repérer avant d'écrire.
 

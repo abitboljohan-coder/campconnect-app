@@ -1,0 +1,118 @@
+<title>Qui part où ?</title>
+<meta name="claude:search" content="Page de test pour vacanciers : choisir son camping et sa semaine de l'été 2027, puis voir combien de familles y seront en même temps. Un pré illustré se remplit de tentes. Sorte de roll call de croisière, pour le camping.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Choisis ton camping et ta semaine : vois combien de familles y seront en même temps que toi.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Plus+Jakarta+Sans:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--ciel:light-dark(#8fe0e0,#0e2a33);--ciel2:light-dark(#dff6ef,#24505a);--loin:light-dark(#b9d6ab,#1f4a48);--mi:light-dark(#9bc48c,#1b4340);--pre:light-dark(#6fa765,#163a33);--pre2:light-dark(#5d9556,#112f2a);--encre:light-dark(#17342c,#eef6ee);--doux:light-dark(#3f5c52,#b4cbc1);--carte:light-dark(#ffffff,#14302f);--trait:light-dark(#b9cbc1,#3e6460);--saumon:#fa8072;--bouton:light-dark(#17342c,#fa8072);--surb:light-dark(#ffffff,#1b1210);--choisi:light-dark(#d8f3f1,#1f5557);--astre:light-dark(#fff3c4,#f3f7ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pre2);color:var(--encre);font:17px/1.5 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,#nb{font-family:'Plus Jakarta Sans','DM Sans',system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.g{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+#apercu{background:var(--encre);color:var(--carte);font-size:15px;padding-block:8px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+#apercu select{min-height:44px;width:auto;padding:4px 8px;color:var(--encre)}
+header{background:linear-gradient(var(--ciel),var(--ciel2));position:relative;padding-top:clamp(26px,5vw,52px)}
+header>div{position:relative;z-index:1;max-width:1240px;margin:auto}
+h1{font-size:clamp(44px,9vw,76px)}header p{margin:12px 0 0;font-size:clamp(18px,2.4vw,21px);max-width:34em}
+#scene{display:block;width:100%;height:clamp(230px,34vw,400px);margin-top:-6px}
+main{background:var(--pre2);padding-bottom:56px}
+.carte{background:var(--carte);border-radius:22px;padding:clamp(18px,3vw,32px);max-width:1000px;margin:0 auto;position:relative;top:-34px}
+form{display:grid;gap:20px}
+.deux{display:grid;gap:20px}@media(min-width:760px){.deux{grid-template-columns:1.5fr 1fr}}
+label,legend{font-weight:700;display:block;margin-bottom:7px;padding:0}fieldset{border:0;margin:0;padding:0}small{color:var(--doux);font-weight:400;font-size:15px}
+input,select,button{font:inherit;color:inherit}
+input[type=text],input[type=email],select{width:100%;min-height:52px;border:2px solid var(--trait);border-radius:12px;background:var(--carte);padding:10px 14px}
+:focus-visible{outline:3px solid var(--saumon);outline-offset:2px}
+.b{min-height:54px;border:0;border-radius:14px;background:var(--bouton);color:var(--surb);font-weight:700;padding:12px 24px;cursor:pointer}
+.b:disabled{opacity:.55;cursor:default}.l{background:none;border:0;min-height:44px;padding:6px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--encre)}
+.combo{position:relative}#liste{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:var(--carte);border:2px solid var(--trait);border-radius:14px;max-height:310px;overflow:auto;box-shadow:0 14px 34px #0003}
+#liste li{padding:9px 12px;border-radius:9px;cursor:pointer;line-height:1.3}#liste li span{display:block;color:var(--doux);font-size:15px}#liste [aria-selected=true]{background:var(--choisi)}
+.ages{display:flex;flex-wrap:wrap;gap:8px}.ages label{margin:0;font-weight:500;cursor:pointer}.ages input{position:absolute;opacity:0}.ages span{display:flex;align-items:center;min-height:44px;padding:6px 16px;border:2px solid var(--trait);border-radius:99px}.ages input:checked+span{background:var(--choisi);border-color:var(--encre);font-weight:700}.ages input:focus-visible+span{outline:3px solid var(--saumon);outline-offset:2px}
+.err{color:light-dark(#a3271a,#ffb3a8);font-weight:700;margin:0}
+#res{display:grid;gap:24px;align-items:start}@media(min-width:760px){#res{grid-template-columns:1fr 1.1fr;gap:40px}}
+#res:focus{outline:0}#nb{font-size:clamp(76px,15vw,132px);line-height:.95}#res h2{font-size:clamp(24px,3.4vw,32px);line-height:1.15}#res p{margin:10px 0 0}
+.maj{display:flex;gap:12px;align-items:flex-start;font-weight:400;margin:0}.maj input{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:var(--saumon)}
+.lien{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.lien input{flex:1 1 220px;width:auto}
+.bas{max-width:1000px;margin:0 auto;color:#eef6ee}.bas h2{font-size:26px;margin-bottom:14px}.bas dl{display:grid;gap:18px 40px;margin:0}@media(min-width:760px){.bas dl{grid-template-columns:1fr 1fr}}.bas dt{font-weight:700}.bas dd{margin:3px 0 0;color:#d5e6da}.bas a{color:inherit}.bas footer{margin-top:32px;font-size:15px;color:#d5e6da}
+.t{transition:transform .5s cubic-bezier(.2,1.6,.4,1)}@media(prefers-reduced-motion:reduce){.t{transition:none}}
+</style>
+<div id="apercu" class="g" hidden><b>Aperçu : rien n'est enregistré ni envoyé.</b><label for="sim" style="margin:0;font-weight:400">Simuler</label><select id="sim"><option value="0">0 famille</option><option value="1">1 famille</option><option value="6">6 familles</option><option value="23">23 familles</option></select></div>
+<header><div class="g"><h1>Qui part où ?</h1><p>Choisis ton camping et ta semaine de l'été 2027. Tu vois combien de familles y seront en même temps que toi.</p></div>
+<svg id="scene" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Un pré de camping"></svg></header>
+<main class="g">
+<div class="carte" id="carte">
+<form id="chercher" novalidate>
+<div class="deux"><div><label for="camping">Ton camping</label><div class="combo"><input type="text" id="camping" role="combobox" aria-expanded="false" aria-controls="liste" aria-autocomplete="list" autocomplete="off" placeholder="Nom, ville ou code postal"><ul id="liste" role="listbox" aria-label="Campings trouvés" hidden></ul></div></div>
+<div><label for="semaine">Ta semaine</label><select id="semaine"></select></div></div>
+<fieldset><legend>L'âge de tes enfants <small>(facultatif)</small></legend><div class="ages" id="ages"></div></fieldset>
+<p class="err" id="err1" role="alert" hidden></p>
+<div><button class="b" id="voir">Voir combien on sera</button></div>
+</form>
+<section id="res" hidden aria-live="polite" tabindex="-1">
+<div><div id="nb"></div><h2 id="phrase"></h2><p id="detail"></p><button class="l" id="retour" type="button">Changer de camping ou de semaine</button></div>
+<form id="inscrire" novalidate><h2>Plante ta tente</h2><div><label for="email">Ton email</label><input type="email" id="email" autocomplete="email" inputmode="email" placeholder="toi@exemple.fr"><small>Pour te prévenir quand une autre famille s'ajoute. Personne d'autre ne le voit.</small></div>
+<label class="maj" for="majeur"><input type="checkbox" id="majeur"><span>J'ai 18 ans ou plus et j'accepte que CampConnect garde mon email pour ce séjour.</span></label>
+<p class="err" id="err2" role="alert" hidden></p><div><button class="b" id="compte">Compter ma famille</button></div></form>
+<div id="fait" hidden><h2>C'est noté, ta tente est plantée</h2><p>Plus on est à s'inscrire, plus ça sert. Envoie ce lien à ceux qui partent avec toi, ou poste-le dans le groupe Facebook de ton camping.</p><div class="lien"><input type="text" id="lien" readonly aria-label="Lien à partager"><button class="b" type="button" id="copier">Copier le lien</button></div><p><button class="l" type="button" id="retirer">Me retirer de la liste</button></p></div>
+</section></div>
+<div class="bas"><h2>Avant de t'inscrire</h2><dl>
+<div><dt>Qui voit mon inscription ?</dt><dd>Personne. La page affiche seulement un nombre de familles. Pas de nom, pas d'email, pas de liste.</dd></div>
+<div><dt>Et l'âge de mes enfants ?</dt><dd>Une simple tranche d'âge, jamais un prénom. Elle n'est utilisée qu'à partir de 3 familles la même semaine.</dd></div>
+<div><dt>Le camping est-il au courant ?</dt><dd>Non. Cette page n'est pas liée aux campings. On pourra leur dire combien de familles se sont inscrites, jamais lesquelles.</dd></div>
+<div><dt>Combien de temps gardez-vous mes données ?</dt><dd>Un mois après ta semaine, puis tout est effacé. Pour partir avant : le bouton « Me retirer », ou contact@campconnect.fr.</dd></div>
+</dl><footer>Un test de <a href="https://www.campconnect.fr/">CampConnect</a>, l'application qui aide les vacanciers d'un camping à se rencontrer. <a href="https://www.campconnect.fr/confidentialite.html">Confidentialité</a>. Campings classés : Atout France, licence ouverte, décembre 2026.</footer></div>
+</main>
+<script>
+{
+// À remplir à la mise en ligne : { url: 'https://….supabase.co', cle: 'clé publiable' }. Vide = aperçu, tout reste dans la page.
+const API = null;
+const $ = id => document.getElementById(id), AGES = ['0-3 ans', '4-7 ans', '8-11 ans', '12-14 ans', '15-17 ans'];
+let C = [], choix = null, trouves = [], actif = -1, jeton = null, autres = 0;
+const plat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// ---- données
+const rpc = async (f, corps) => { const r = await fetch(`${API.url}/rest/v1/rpc/${f}`, { method: 'POST', headers: { apikey: API.cle, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || 'reseau'); return r.status === 204 ? null : r.json(); };
+const faux = new Set(), cleFaux = () => choix[0] + $('semaine').value;
+const compter = () => API ? rpc('departs_compter', { p_camping: choix[0], p_semaine: $('semaine').value, p_ages: ages() }) : Promise.resolve((n => ({ familles: n + faux.has(cleFaux()), memes_ages: n >= 3 && ages().length ? Math.round(n / 2) : null }))(+$('sim').value));
+const inscrire = email => API ? rpc('departs_inscrire', { p_camping: choix[0], p_semaine: $('semaine').value, p_ages: ages(), p_email: email, p_majeur: $('majeur').checked }) : (faux.add(cleFaux()), Promise.resolve({ autres: +$('sim').value, jeton: cleFaux() }));
+const retirer = () => API ? rpc('departs_retirer', { p_jeton: jeton }) : (faux.delete(jeton), Promise.resolve());
+const ages = () => [...document.querySelectorAll('#ages input:checked')].map(i => +i.value);
+// ---- le pré : une tente par famille
+const demi = () => { const e = $('scene'), w = e.clientWidth || 1200, h = e.clientHeight || 400; return Math.min(600, w / Math.max(w / 1200, h / 400) / 2); };
+const place = (i, n, D) => { const z = i % 3, k = Math.floor(i / 3), m = Math.ceil((n - z) / 3), l = D - 34, s = (.5 + z * .13) * Math.min(1, .55 + D / 1100); return { x: 600 - l + 2 * l * (k + [.5, .2, .8][z]) / m, y: 212 + z * 32, s }; };
+const COUL = [['#fff6e6', '#e3d2b4'], ['#79dbdc', '#4fb4b8'], ['#f6c667', '#d29f3f'], ['#ffffff', '#d5dcd6']];
+const tente = (x, y, s, [a, b], moi) => `<g transform="translate(${x} ${y})"><ellipse cx="14" cy="2" rx="${74 * s}" ry="${9 * s}" fill="#0b2a22" opacity=".28"/><g class="t" transform="scale(${s})"><path d="M-62 0Q-22-34 0-86Q22-34 62 0Z" fill="${a}"/><path d="M0-86Q22-34 62 0H18Z" fill="${b}"/><path d="M-20 0Q-6-26 0-54Q6-26 20 0Z" fill="#23423a"/><path d="M0-54Q6-26 20 0H8Z" fill="#ffd98a"/>${moi ? '<path d="M0-86V-122" stroke="#23423a" stroke-width="4"/><path d="M0-122L34-111L0-99Z" fill="#fff"/>' : ''}</g></g>`;
+const pin = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-5 0H5V-30H-5Z" fill="#5a4030"/><path d="M0-150Q14-96 40-62Q28-60 24-62Q36-36 52-20Q0-8-52-20Q-36-36-24-62Q-30-60-40-62Q-14-96 0-150Z" fill="#2f6b52"/><path d="M0-150Q14-96 40-62Q28-60 24-62Q36-36 52-20Q26-12 0-12Z" fill="#24543f"/></g>`;
+let vu = [0, false]; const scene = (n, moi) => { vu = [n, moi]; const D = demi(), petit = D < 330, N = Math.min(n, 18), T = Array.from({ length: N }, (_, i) => ({ ...place(i, N, D), c: COUL[i % 4] })).filter(t => !moi || true).sort((a, b) => a.y - b.y);
+$('scene').innerHTML = `<circle cx="${petit ? 600 + D * .5 : 905}" cy="78" r="40" fill="var(--astre)"/><path d="M0 170Q170 78 360 142T720 118T1200 150V400H0Z" fill="var(--loin)"/><path d="M0 200Q240 128 520 178T1200 166V400H0Z" fill="var(--mi)"/>${(petit ? [[-D + 6, 208, .7], [-D + 58, 212, .5], [D - 12, 206, .62]] : [[-560, 205, .8], [-478, 212, .95], [-395, 200, .66], [410, 196, .72], [485, 208, 1], [565, 204, .85]]).map(a => pin(600 + a[0], a[1], a[2])).join('')}<path d="M0 216Q300 176 640 200T1200 196V400H0Z" fill="var(--pre)"/><path d="M0 352Q420 318 1200 346V400H0Z" fill="var(--pre2)"/>${T.map(t => tente(t.x, t.y, t.s, t.c)).join('')}${moi ? tente(600, 338, petit ? .8 : 1.1, ['#fa8072', '#d9584c'], true) : ''}`;
+$('scene').setAttribute('aria-label', moi ? `Ta tente et ${n} autre${n > 1 ? 's' : ''} dans le pré` : n ? `${n} tente${n > 1 ? 's' : ''} dans le pré` : 'Un pré de camping'); };
+let large = innerWidth; addEventListener('resize', () => { if (innerWidth !== large) { large = innerWidth; scene(...vu); } });
+// ---- recherche du camping
+const montrer = () => { const L = $('liste'), I = $('camping'); L.replaceChildren(...trouves.map((c, i) => { const li = document.createElement('li'), s = document.createElement('span'); li.id = 'o' + i; li.role = 'option'; li.setAttribute('aria-selected', i === actif); li.textContent = c[1]; s.textContent = `${c[2]} (${c[3]})`; li.append(s); li.onmousedown = e => { e.preventDefault(); prendre(c); }; return li; }));
+if (!trouves.length) { const li = document.createElement('li'); li.textContent = 'Aucun camping classé à ce nom. Essaie la ville.'; L.append(li); } L.hidden = plat(I.value).length < 2 || !!choix; I.setAttribute('aria-expanded', !L.hidden); actif >= 0 ? I.setAttribute('aria-activedescendant', 'o' + actif) : I.removeAttribute('aria-activedescendant'); $('o' + actif)?.scrollIntoView({ block: 'nearest' }); };
+const prendre = c => { choix = c; $('camping').value = `${c[1]}, ${c[2]}`; $('liste').hidden = true; $('camping').setAttribute('aria-expanded', false); $('err1').hidden = true; };
+$('camping').oninput = () => { choix = null; actif = -1; const m = plat($('camping').value).split(' '), d = m.join(' '); trouves = C.map(c => m.every(x => c[4].includes(x)) ? [c, (c[5].startsWith(d) || c[5].startsWith('camping ' + d) ? 0 : 2) + (m.every(x => c[4].includes(' ' + x)) ? 0 : 1)] : null).filter(Boolean).sort((a, b) => a[1] - b[1]).slice(0, 30).map(x => x[0]); montrer(); };
+$('camping').onkeydown = e => { if ($('liste').hidden || !trouves.length) return; if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); actif = (actif + (e.key === 'ArrowDown' ? 1 : -1) + trouves.length) % trouves.length; montrer(); } else if (e.key === 'Enter') { e.preventDefault(); prendre(trouves[Math.max(0, actif)]); } else if (e.key === 'Escape') $('liste').hidden = true; };
+$('camping').onblur = () => { $('liste').hidden = true; };
+// ---- parcours
+const erreur = (id, m) => { $(id).textContent = m; $(id).hidden = !m; };
+const MSG = { email_invalide: 'Cette adresse email semble incomplète.', trop_de_demandes: 'Beaucoup d’inscriptions en ce moment. Réessaie dans une heure.', reserve_aux_adultes: 'Coche la case pour continuer.' };
+const dire = e => MSG[e.message] || 'La connexion n’a pas marché. Réessaie dans un instant.';
+const jour = () => $('semaine').selectedOptions[0].textContent.replace('Du samedi ', 'du ');
+const ecran = (n, moi, m) => { autres = n; $('chercher').hidden = true; $('res').hidden = false; $('inscrire').hidden = moi; $('fait').hidden = !moi; scene(n, moi); $('nb').textContent = n;
+$('phrase').textContent = moi ? (n ? `autre${n > 1 ? 's' : ''} famille${n > 1 ? 's' : ''} avec toi` : 'autre famille pour le moment') : n ? `famille${n > 1 ? 's' : ''} déjà inscrite${n > 1 ? 's' : ''}` : 'famille pour le moment. Lance le mouvement !';
+$('detail').textContent = `${choix[1]}, ${choix[2]}, semaine ${jour()}.` + (m ? ` ${m === 1 ? 'Une famille a' : m + ' familles ont'} des enfants du même âge que les tiens.` : ''); };
+$('chercher').onsubmit = async e => { e.preventDefault(); if (!choix) return erreur('err1', 'Choisis ton camping dans la liste.'), $('camping').focus(); if (!$('semaine').value) return erreur('err1', 'Choisis ta semaine.'), $('semaine').focus(); erreur('err1', ''); $('voir').disabled = true; try { const r = await compter(); ecran(r.familles, false, r.memes_ages); $('res').focus({ preventScroll: true }); $('scene').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } catch (x) { erreur('err1', dire(x)); } $('voir').disabled = false; };
+$('inscrire').onsubmit = async e => { e.preventDefault(); const m = $('email').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return erreur('err2', MSG.email_invalide), $('email').focus(); if (!$('majeur').checked) return erreur('err2', MSG.reserve_aux_adultes), $('majeur').focus(); erreur('err2', ''); $('compte').disabled = true; try { const r = await inscrire(m); jeton = r.jeton; ecran(r.autres, true); $('lien').value = `${location.origin}${location.pathname}?c=${encodeURIComponent(choix[0])}&s=${$('semaine').value}`; $('copier').textContent = 'Copier le lien'; $('retirer').textContent = 'Me retirer de la liste'; $('retirer').disabled = false; $('scene').scrollIntoView({ block: 'start' }); } catch (x) { erreur('err2', dire(x)); } $('compte').disabled = false; };
+$('copier').onclick = async () => { try { await navigator.clipboard.writeText($('lien').value); $('copier').textContent = 'Lien copié'; } catch { $('lien').select(); $('copier').textContent = 'Sélectionné, copie-le'; } };
+$('retirer').onclick = async () => { $('retirer').disabled = true; try { await retirer(); jeton = null; ecran(autres, false); erreur('err2', 'C’est fait, tu n’es plus sur la liste.'); } catch { $('retirer').disabled = false; $('retirer').textContent = 'Ça n’a pas marché, réessaie'; } };
+$('retour').onclick = () => { $('res').hidden = true; $('chercher').hidden = false; erreur('err2', ''); scene(0, false); $('camping').focus(); };
+$('sim').onchange = async () => { if (!$('res').hidden && !jeton) { const r = await compter(); ecran(r.familles, false, r.memes_ages); } };
+// ---- départ
+$('apercu').hidden = !!API; $('ages').innerHTML = AGES.map((a, i) => `<label for="a${i}"><input type="checkbox" id="a${i}" value="${i}"><span>${a}</span></label>`).join('');
+{ const f = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }); let h = '<option value="">Choisis</option>'; for (let d = new Date(Date.UTC(2027, 3, 3)); d <= Date.UTC(2027, 9, 30); d = new Date(+d + 7 * 864e5)) h += `<option value="${d.toISOString().slice(0, 10)}">Du samedi ${f(d)}</option>`; $('semaine').innerHTML = h; }
+scene(0, false);
+fetch('campings.json').then(r => r.json()).then(d => { C = d.map(c => [...c, ' ' + plat(`${c[1]} ${c[2]} ${c[3]}`), plat(c[1])]); const q = new URLSearchParams(location.search), c = C.find(x => x[0] === q.get('c')); if (c) { prendre(c); if (/^2027-\d\d-\d\d$/.test(q.get('s') || '')) $('semaine').value = q.get('s'); if ($('semaine').value) $('chercher').requestSubmit(); } else if ($('camping').value) $('camping').oninput(); }).catch(() => erreur('err1', 'La liste des campings n’a pas pu se charger. Recharge la page.'));
+}
+</script>

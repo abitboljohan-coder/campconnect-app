@@ -6,7 +6,7 @@ import { SUGGESTIONS_AVATARS } from '../lib/emojis'
 import ChoixEmoji from '../components/ChoixEmoji'
 import { champsArrivee } from '../lib/profil'
 import { lireMonProfil } from '../lib/vacanciers'
-import { SLUGS_DEMO } from '../lib/apercuDemo'
+import { SLUGS_DEMO, estCampingDemo } from '../lib/apercuDemo'
 import { t, useLangue } from '../i18n'
 import {
   Bouton, Carte, Champ, Texte, Pile, appliquerTheme,
@@ -44,6 +44,10 @@ async function verifierAcces(slug, preuve) {
   return data
 }
 
+// Étape d'un camping en accès libre : la démo s'ouvre en un geste, sans
+// formulaire ; tout autre camping garde le sien.
+const etapeAccesLibre = c => (estCampingDemo(c) ? 'demo' : 'form')
+
 export default function Onboarding({ initialCamping, onDone }) {
   useLangue()
   const [cleQR, setCleQR] = useState(lireCleQR)
@@ -52,7 +56,7 @@ export default function Onboarding({ initialCamping, onDone }) {
   // affiché ce QR. Sa clé est contrôlée sur l'écran de vérification.
   const initialStep = !initialCamping
     ? 'search'
-    : estAccesLibre(initialCamping) ? 'form'
+    : estAccesLibre(initialCamping) ? etapeAccesLibre(initialCamping)
     : cleQR ? 'verify'
     : !estJoignable(initialCamping) ? 'pas_pret'
     : 'verify'
@@ -163,7 +167,7 @@ export default function Onboarding({ initialCamping, onDone }) {
     if (step === 'verify' && camping) {
       // Camping de démonstration : ouvrable depuis n'importe où. Couvre le cas
       // où l'on arrive par la recherche plutôt que par un lien /join.
-      if (estAccesLibre(camping)) { setStep('form'); return }
+      if (estAccesLibre(camping)) { setStep(etapeAccesLibre(camping)); return }
       if (cleQR) verifierQR()
       else checkGPS()
     }
@@ -263,7 +267,7 @@ export default function Onboarding({ initialCamping, onDone }) {
     setJeton(null)
     setQrErreur('')
 
-    if (estAccesLibre(complet)) { setStep('form'); return }
+    if (estAccesLibre(complet)) { setStep(etapeAccesLibre(complet)); return }
     // La relecture doit avoir abouti pour conclure qu'un camping n'est pas
     // prêt : sur une lecture ratée, `complet` n'a pas de carte_config du tout
     // et tout camping paraîtrait fermé.
@@ -273,13 +277,45 @@ export default function Onboarding({ initialCamping, onDone }) {
 
   // Un visiteur venu des stores ou d'une vidéo n'a ni QR code ni camping :
   // sans cette porte, il restait bloqué à la recherche et repartait (15 sur
-  // une semaine, fin nov. 2026). La démo est en accès libre : formulaire direct.
+  // une semaine, fin nov. 2026). Le formulaire de profil l'arrêtait ensuite
+  // (10 ouvertures, aucun profil, déc. 2026) : la démo s'ouvre donc d'un geste,
+  // sous un pseudo par défaut, modifiable dans le Profil. Les conditions sont
+  // affichées à côté du bouton (MentionDemo), qui vaut acceptation.
   const [ouvertureDemo, setOuvertureDemo] = useState(false)
+  const [erreurDemo, setErreurDemo] = useState(false)
   async function voirDemo() {
+    if (ouvertureDemo) return
     setOuvertureDemo(true)
-    const { data } = await supabase.from('campings').select('id, nom, slug').eq('slug', SLUGS_DEMO[0]).maybeSingle()
-    setOuvertureDemo(false)
-    if (data) selectCamping(data)
+    setErreurDemo(false)
+    const ok = await entrerDemo()
+    // Réussi, l'écran disparaît : le bouton reste inactif jusque-là.
+    if (!ok) { setErreurDemo(true); setOuvertureDemo(false) }
+  }
+
+  async function entrerDemo() {
+    await ensureAnonSession()
+    const { data: c } = estCampingDemo(camping)
+      ? { data: camping }
+      : await supabase.from('campings').select('*').eq('slug', SLUGS_DEMO[0]).maybeSingle()
+    if (!c) return false
+    // Qui revient dans la démo y retrouve son pseudo et son avatar.
+    const { data: existant } = await lireMonProfil(c.id)
+    const arrivee = { pseudo: existant?.pseudo || t('onb.visiteur'), avatar_emoji: '', emplacement: '', date_depart: '' }
+    const { data: r, error } = await supabase.rpc('rejoindre_camping', {
+      p_slug: c.slug,
+      p_preuve: {},
+      p_profil: {
+        ...champsArrivee(arrivee, existant, aujourdhui()),
+        device_id: localStorage.getItem('deviceId'),
+        cgu: true,
+      },
+    })
+    if (error || !r?.ok) return false
+    const { data: profil } = await lireMonProfil(c.id)
+    if (!profil) return false
+    localStorage.removeItem('cleQR')
+    onDone(c, profil)
+    return true
   }
 
   // Reset complet : oublie le camping mémorisé pour repartir du choix (change de camping)
@@ -380,10 +416,20 @@ export default function Onboarding({ initialCamping, onDone }) {
               onChange={e => handleQueryChange(e.target.value)}
               placeholder={t('onb.camping_ph')}
               style={{ paddingLeft: 40 }}
-              autoFocus
             />
             <span aria-hidden="true" style={{ position: 'absolute', left: 13, bottom: 15, fontSize: 17 }}>🔍</span>
           </div>
+
+          {/* Avant la liste : dessous, il fallait faire défiler pour le voir sur
+              un petit téléphone. Dès qu'on cherche son camping, il s'efface. */}
+          {!query && (
+            <Pile espace="sm">
+              <Bouton variante="secondaire" pleineLargeur onClick={voirDemo} charge={ouvertureDemo}>
+                {t('onb.voir_demo')}
+              </Bouton>
+              <MentionDemo erreur={erreurDemo} />
+            </Pile>
+          )}
 
           {searching && <Texte variante="doux" style={{ textAlign: 'center' }}>{t('onb.en_recherche')}</Texte>}
 
@@ -431,16 +477,31 @@ export default function Onboarding({ initialCamping, onDone }) {
             {t('onb.qr_astuce')}
           </Texte>
 
-          <Bouton variante="secondaire" pleineLargeur onClick={voirDemo} disabled={ouvertureDemo}>
-            {t('onb.voir_demo')}
-          </Bouton>
-
           {isNative && (
             <Bouton variante="discret" pleineLargeur onClick={() => setAppMode('gerant')}
                     style={{ textDecoration: 'underline' }}>
               {t('onb.gerant')}
             </Bouton>
           )}
+        </Pile>
+      </Card>
+    </Screen>
+  )
+
+  // ─── DÉMO : UN GESTE, PAS DE FORMULAIRE ───────────────────────────────────
+  if (step === 'demo') return (
+    <Screen clair>
+      <div style={{ textAlign: 'center', marginBottom: 26 }}>
+        <img src={camping.logo_url || '/logo-mark.png'} alt="" style={{ width: 68, height: 72, objectFit: 'contain', display: 'block', margin: '0 auto 12px' }} />
+        <Texte variante="titre" style={{ fontSize: 23, color: TITRE }}>{camping.nom}</Texte>
+        <Texte variante="corps" style={{ marginTop: 6, color: SOUS_TITRE }}>{t('onb.demo_detail')}</Texte>
+      </div>
+
+      <Card>
+        <Pile espace="sm">
+          <Bouton taille="lg" pleineLargeur onClick={voirDemo} charge={ouvertureDemo}>{t('onb.demo_entrer')}</Bouton>
+          <MentionDemo erreur={erreurDemo} />
+          <Bouton variante="discret" pleineLargeur onClick={changerCamping}>{t('onb.changer')}</Bouton>
         </Pile>
       </Card>
     </Screen>
@@ -666,6 +727,28 @@ export default function Onboarding({ initialCamping, onDone }) {
         </Bouton>
       </Card>
     </Screen>
+  )
+}
+
+// Conditions annoncées avant l'entrée dans la démo, à côté du bouton qui les
+// accepte : l'App Store (règle 1.2) veut la tolérance zéro lisible à l'écran.
+function MentionDemo({ erreur }) {
+  const lien = { color: jetons.texte, fontWeight: graisse.fort }
+  return (
+    <>
+      {erreur && (
+        <Texte variante="doux" role="alert" style={{ color: jetons.danger, fontWeight: graisse.fort, textAlign: 'center' }}>
+          {t('onb.err_generique')}
+        </Texte>
+      )}
+      <Texte variante="doux" style={{ textAlign: 'center' }}>
+        {t('onb.demo_accepte')}{' '}
+        <a href="https://www.campconnect.fr/cgu.html" target="_blank" rel="noreferrer" style={lien}>{t('cgu.lien_cgu')}</a>
+        {' '}{t('commun.et')}{' '}
+        <a href="https://www.campconnect.fr/confidentialite.html" target="_blank" rel="noreferrer" style={lien}>{t('cgu.lien_confid')}</a>.
+        {' '}{t('onb.demo_tolerance')}
+      </Texte>
+    </>
   )
 }
 

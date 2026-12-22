@@ -1,0 +1,17 @@
+{
+  "titre": "Le gérant de camping dans son milieu naturel",
+  "voix": "tom-medium", "vitesse": 0.84, "ambiance": "safari", "fin": 0.45,
+  "phrases": [
+    { "id": "accroche", "dit": "Chut. Un gérant de camping, dans son milieu naturel.", "apres": 0.12 },
+    { "id": "p1", "dit": "Un vacancier approche.", "apres": 0.8 },
+    { "id": "p2", "dit": "Le gérant fait le mort.", "apres": 0.65 },
+    { "id": "a1", "dit": "L'appli répond à sa place.", "apres": 0.45 },
+    { "id": "offre", "dit": "Gratuit en deux mille vingt-sept, pour les cinq premiers campings.", "apres": 0.2 },
+    { "id": "question", "dit": "Et toi, tu fais le mort ?", "apres": 0 }
+  ],
+  "bruits": [
+    ["accroche", 0, "oiseaux"], ["p1", 0, "feuillage"], ["p1", 0.5, "pas"], ["p1", 1.2, "pop"],
+    ["p2", 0.35, "chute"], ["p2", 1.3, "grillon"], ["a1", 0, "souffle"], ["a1", 0.5, "ding"],
+    ["offre", 0, "souffle"], ["offre", 0.15, "cloche"], ["question", 0, "pop"]
+  ]
+}

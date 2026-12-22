@@ -1,0 +1,25 @@
+{
+  "titre": "Horoscope 2027 du gérant de camping",
+  "voix": "siwis-medium", "vitesse": 0.81, "ambiance": "mystere", "fin": 0.5,
+  "phrases": [
+    { "id": "accroche", "dit": "Gérant de camping ? Ton horoscope deux mille vingt-sept !", "apres": 0.15 },
+    { "id": "p1", "dit": "Poissons. On va te demander l'heure de la piscine.", "apres": 0.1 },
+    { "id": "a1", "dit": "C'est dans les infos pratiques.", "apres": 0.55 },
+    { "id": "p2", "dit": "Verseau. Ton affiche d'animations va prendre l'eau.", "apres": 0.1 },
+    { "id": "a2", "dit": "L'agenda, lui, reste au sec.", "apres": 0.55 },
+    { "id": "p3", "dit": "Sagittaire. Tu vas montrer les sanitaires du doigt.", "apres": 0.1 },
+    { "id": "a3", "dit": "La carte le fait pour toi.", "apres": 0.55 },
+    { "id": "p4", "dit": "Gémeaux. Deux familles voisines vont s'ignorer.", "apres": 0.2 },
+    { "id": "a4", "dit": "Sauf dans le même groupe.", "apres": 0.55 },
+    { "id": "offre", "dit": "Je vois… deux mille vingt-sept, gratuit, pour les cinq premiers campings.", "apres": 0.2 },
+    { "id": "question", "dit": "Et toi, t'es quel signe ?", "apres": 0 }
+  ],
+  "bruits": [
+    ["accroche", 0, "etincelles"], ["accroche", 1.1, "gong"],
+    ["p1", 0, "souffle"], ["p1", 0.15, "cloche"], ["p1", 0.9, "pop"], ["p1", 1.3, "pop"], ["p1", 1.7, "pop"], ["a1", 0, "souffle"], ["a1", 0.45, "ding"],
+    ["p2", 0, "souffle"], ["p2", 0.1, "pluie"], ["p2", 0.9, "tonnerre"], ["a2", 0, "souffle"], ["a2", 0.45, "ding"],
+    ["p3", 0, "souffle"], ["p3", 0.15, "cloche"], ["p3", 1.0, "boing"], ["a3", 0, "souffle"], ["a3", 0.5, "ding"], ["a3", 0.8, "ding"],
+    ["p4", 0, "souffle"], ["p4", 0.6, "grillon"], ["a4", 0, "souffle"], ["a4", 0.4, "ding"], ["a4", 0.75, "pop"],
+    ["offre", 0, "etincelles"], ["offre", 1.15, "gong"], ["question", 0, "pop"]
+  ]
+}
