@@ -34,4 +34,5 @@ contact@campconnect.fr, va dans « Envoyés », et le brouillon passe à la corb
 - Seulement les premiers mails, à partir du 5/01/2027, en semaine, 15 par jour au plus (7 par défaut : quota Make gratuit).
 - Écartés : refus et STOP, camping qui a déjà écrit, adresse déjà contactée, brouillons « Re: » de Johan, vœux périmés.
 - Relances, « Je clos le sujet » et réponses restent en brouillon : l'accord ne les couvre pas.
+- `--affiches` : seulement les textes validés par Johan (collection « envois_2027_01_05 » du CRM, copiée dans `envois-0105/`). Texte différent ou absent : rien ne part, le camping est listé dans « MANQUANTS ».
 - Lancer `releve_boite.py` le matin même, puis `--essai` avant chaque envoi réel. Pour tout arrêter : « stop les envois ».

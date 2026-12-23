@@ -36,6 +36,15 @@ if age(CACHE) > 7 * 86400 or affiches:
     json.dump({m['id']: m for r in res for m in r}, open(CACHE, 'w'), ensure_ascii=False)
 brouillons = json.load(open(CACHE))
 
+# --affiches : seulement la version validée par Johan le 23/12 (collection « envois_2027_01_05 » du CRM, un .json par camping
+# dans envois-0105/). Objet et texte doivent être identiques, sinon rien ne part à ce camping.
+serre = lambda t: re.sub(r'\s+', '', t)
+VALIDES = {}
+if affiches:
+    for f in glob.glob(f'{S}/envois-0105/*.json'):
+        d = json.load(open(f)); d = d.get('data', d); VALIDES[d['destinataire'].lower()] = (d['objet'], serre(d['texte']))
+    if set(VALIDES) != TIEDES: sys.exit("Version validée des affiches introuvable ou incomplète : rien n'est envoyé.")
+
 GENERIQUES = {'gmail.com', 'orange.fr', 'wanadoo.fr', 'hotmail.com', 'hotmail.fr', 'outlook.com', 'outlook.fr', 'free.fr', 'sfr.fr', 'laposte.net', 'yahoo.fr', 'yahoo.com', 'live.fr', 'icloud.com'}
 dom = lambda e: e.split('@')[-1]
 refus = {e for e, ds in fiches.items() if any(d.get('etape') == 'perdu' for d in ds)}
@@ -45,7 +54,7 @@ for m in sorted(brouillons.values(), key=lambda m: -int(m['id'])):   # la versio
     e = adresse(m['a']); tiede = m['objet'].endswith(OBJETS_TIEDES) and e in TIEDES
     if not e or e in vus or e in refus: continue
     if affiches:
-        if tiede and not any(j >= '2026-12-22' for j in ENV.get(e, [])): vus.add(e); choix.append((0, m, e))
+        if tiede and (m['objet'], serre(m['texte'])) == VALIDES[e] and not any(j >= '2026-12-22' for j in ENV.get(e, [])): vus.add(e); choix.append((0, m, e))
         continue
     ds = fiches.get(e)
     if tiede or not ds or e in ENV or e in recus or dom(e) in refus_dom: continue
@@ -56,6 +65,7 @@ for m in sorted(brouillons.values(), key=lambda m: -int(m['id'])):   # la versio
     vus.add(e); choix.append((n, m, e))
 choix = sorted(choix, key=lambda c: (c[0], int(c[1]['id'])))
 print(f'{len(choix)} brouillons envoyables')
+if affiches and TIEDES - vus: print('MANQUANTS, rien ne leur est envoyé :', sorted(TIEDES - vus))
 for n, m, e in choix[:N]:
     if essai: print('ESSAI', n if n < 500 else '?', e, '|', m['objet']); continue
     champs = dict(cle_envoi=CLE, action='envoyer', id=m['id'], destinataire=e)
