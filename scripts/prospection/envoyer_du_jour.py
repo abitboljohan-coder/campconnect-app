@@ -69,6 +69,7 @@ if affiches and TIEDES - vus: print('MANQUANTS, rien ne leur est envoyé :', sor
 for n, m, e in choix[:N]:
     if essai: print('ESSAI', n if n < 500 else '?', e, '|', m['objet']); continue
     champs = dict(cle_envoi=CLE, action='envoyer', id=m['id'], destinataire=e)
+    if not affiches and 'www.campconnect.fr' not in m['texte']: champs['site'] = 'oui'   # Make ajoute www.campconnect.fr sous le téléphone (Johan, 23/12)
     r = subprocess.run(['curl', '-s', '-m', '50'] + sum((['--form-string', f'{k}={v}'] for k, v in champs.items()), []) + [HOOK], capture_output=True, text=True).stdout
     print(e, '|', m['objet'], '|', r)
     if r != 'Accepted': print('ARRÊT : réponse inattendue.'); break

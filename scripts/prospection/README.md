@@ -35,4 +35,5 @@ contact@campconnect.fr, va dans « Envoyés », et le brouillon passe à la corb
 - Écartés : refus et STOP, camping qui a déjà écrit, adresse déjà contactée, brouillons « Re: » de Johan, vœux périmés.
 - Relances, « Je clos le sujet » et réponses restent en brouillon : l'accord ne les couvre pas.
 - `--affiches` : seulement les textes validés par Johan (collection « envois_2027_01_05 » du CRM, copiée dans `envois-0105/`). Texte différent ou absent : rien ne part, le camping est listé dans « MANQUANTS ».
+- Le site « www.campconnect.fr » est ajouté sous le téléphone à l'envoi (champ `site=oui`, module 10 du scénario Make), sauf pour les mails avec affiche.
 - Lancer `releve_boite.py` le matin même, puis `--essai` avant chaque envoi réel. Pour tout arrêter : « stop les envois ».
