@@ -37,3 +37,7 @@ contact@campconnect.fr, va dans « Envoyés », et le brouillon passe à la corb
 - `--affiches` : seulement les textes validés par Johan (collection « envois_2027_01_05 » du CRM, copiée dans `envois-0105/`). Texte différent ou absent : rien ne part, le camping est listé dans « MANQUANTS ».
 - Le site « www.campconnect.fr » est ajouté sous le téléphone à l'envoi (champ `site=oui`, module 10 du scénario Make), sauf pour les mails avec affiche.
 - Lancer `releve_boite.py` le matin même, puis `--essai` avant chaque envoi réel. Pour tout arrêter : « stop les envois ».
+
+## Relances envoyées (accord de Johan du 23/12/2026)
+
+`envoyer_relances.py AAAA-MM-JJ <dossier prospects> [nombre] [--essai]` envoie UNE relance (4 jours ou plus après le premier mail) aux campings sans réponse, à partir du 11/01/2027. Un seul appel Make par lot : 2 opérations + 1 par mail (route « Lot de relances »). Rythme : 10 mails par jour ouvré la première semaine, puis 15, premiers mails compris. Lancer `releve_boite.py` le matin même, avant.

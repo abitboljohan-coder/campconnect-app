@@ -58,9 +58,9 @@ def textes(etape, d):
     nom = re.sub(r'\s*\(.*?\)', '', d.get('nom') or 'votre camping')
     if etape == 'r1':
         rappel = ANGLES.get(d.get('angle'))
-        intro = f"Je reviens vers vous au sujet de {rappel}. " if rappel else 'Je reviens vers vous en une phrase : '
+        intro = f"Je reviens vers vous au sujet de {rappel}. Avec CampConnect" if rappel else 'Je reviens vers vous en une phrase : avec CampConnect'
         return (f'{nom}, en une phrase',
-                f"{bonjour(d)}\n\n{intro}avec CampConnect, vos vacanciers voient vos animations "
+                f"{bonjour(d)}\n\n{intro}, vos vacanciers voient vos animations "
                 f"et s'y inscrivent depuis leur téléphone, par un simple QR code à l'accueil.\n\n"
                 f"Je cherche quelques campings pour l'utiliser gratuitement pendant la saison 2027, en échange de leurs retours ; "
                 f"je m'occupe de tout mettre en place. Autant le faire maintenant, au calme : "
