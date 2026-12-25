@@ -1,6 +1,7 @@
 # Relevé de contact@campconnect.fr par le scénario Make (LECTURE SEULE : ne marque rien comme lu, n'envoie rien).
 # python3 releve_boite.py AAAA-MM-JJ [jours=7]  → affiche les mails reçus, écrit boite/envoyes.json
 # (adresse → jours d'envoi réels, depuis le 1/10/2026), utilisé par relances_du_jour.py.
+# --alerte : seulement les mails reçus aujourd'hui (4 opérations Make au lieu de 12), pour prévenir vite d'une réponse.
 # Clé de lecture et adresse du webhook : fichiers hors dépôt.
 import datetime as dt, json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -20,6 +21,10 @@ def lire(dossier, depuis, avant, maximum=300, longueur=60):
     return mails
 
 if __name__ == '__main__':
+    if '--alerte' in sys.argv:
+        j = dt.date.fromisoformat(sys.argv[1])
+        for m in lire('INBOX', str(j), str(j + dt.timedelta(days=2)), 60, 1200): print(m['date'], m['de'], '|', m['objet'], '\n   ', re.sub(r'\s+', ' ', m['texte'])[:700])
+        sys.exit()
     jour = dt.date.fromisoformat(sys.argv[1]); jours = int(sys.argv[2]) if len(sys.argv) > 2 else 7
     demain = jour + dt.timedelta(days=2)
     os.makedirs(f'{S}/boite', exist_ok=True)
