@@ -11,18 +11,17 @@
 //                      (par défaut « onboarding@resend.dev », qui fonctionne
 //                       sans vérifier de domaine mais n'envoie qu'à l'adresse
 //                       du compte Resend)
-//   NOTIFY_SECRET    — secret partagé avec la base. À poser : sans lui, n'importe
-//                      qui peut appeler la fonction et envoyer un email à
-//                      NOTIFY_TO (audit du 3 octobre 2026). Valeur : celle du
-//                      secret « push_webhook_secret » du coffre (Vault), que le
-//                      déclencheur notifier_candidature envoie dans l'en-tête
-//                      x-webhook-secret depuis le 3 octobre 2026.
+//   PUSH_WEBHOOK_SECRET — secret partagé avec la base (déjà posé pour send-push).
+//                      OBLIGATOIRE : sans lui, n'importe qui pourrait appeler la
+//                      fonction et envoyer un email à NOTIFY_TO. Le déclencheur
+//                      notifier_candidature l'envoie dans l'en-tête
+//                      x-webhook-secret (audit du 25 décembre 2026).
 // ─────────────────────────────────────────────────────────────────────────────
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')
 const NOTIFY_TO      = Deno.env.get('NOTIFY_TO')
 const NOTIFY_FROM    = Deno.env.get('NOTIFY_FROM') ?? 'CampConnect <onboarding@resend.dev>'
-const NOTIFY_SECRET  = Deno.env.get('NOTIFY_SECRET')
+const SECRET         = Deno.env.get('NOTIFY_SECRET') || Deno.env.get('PUSH_WEBHOOK_SECRET')
 
 const echapper = (v: unknown) =>
   String(v ?? '—').replace(/[<>&"]/g, (c) =>
@@ -30,7 +29,7 @@ const echapper = (v: unknown) =>
 
 Deno.serve(async (req) => {
   try {
-    if (NOTIFY_SECRET && req.headers.get('x-webhook-secret') !== NOTIFY_SECRET) {
+    if (!SECRET || req.headers.get('x-webhook-secret') !== SECRET) {
       return new Response('unauthorized', { status: 401 })
     }
     if (!RESEND_API_KEY || !NOTIFY_TO) {

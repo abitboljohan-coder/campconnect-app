@@ -264,15 +264,11 @@ Publiée sur l'App Store et sur Google Play depuis septembre 2026.
 Entreprise immatriculée au RCS d'Évry, SIREN 109 189 803.
 Aucun camping client à ce jour : l'enjeu est commercial, pas technique.
 
-Sécurité, phase 2 en attente : dès que la 1.1.0 (la version qui suit la 1.0.2 ;
-les fichiers SQL disent « 1.0.3 ») est sur les deux stores,
-appliquer `scripts/sql/a_appliquer_apres_1.0.3_colonnes_vacanciers.sql`
-(les vacanciers ne liront plus l'emplacement, l'âge ni la date de départ des
-autres) et `scripts/sql/a_appliquer_apres_1.0.3_insertion_vacanciers.sql`
-(plus d'insertion directe dans `vacanciers` : sans elle, n'importe qui entre
-encore dans n'importe quel camping par l'API). D'ici là, ne lire ces colonnes
-que par `src/lib/vacanciers.js`, et ne créer un profil vacancier que par la
-fonction `rejoindre_camping` (preuve de présence vérifiée par le serveur).
+Sécurité : la phase 2 est appliquée depuis le 18/12/2026 (les vacanciers ne lisent
+plus l'emplacement, l'âge ni la date de départ des autres, et plus d'insertion
+directe dans `vacanciers`). Ne lire ces colonnes que par `src/lib/vacanciers.js`,
+et ne créer un profil vacancier que par la fonction `rejoindre_camping`. Dernier
+audit : 25/12/2026, corrections dans `scripts/sql/audit_securite_2026_12_25.sql`.
 
 Les notifications push fonctionnent sur les deux plateformes — voir
 `docs/PUSH_NOTIFICATIONS.md`, dont la section dépannage recense des pannes
