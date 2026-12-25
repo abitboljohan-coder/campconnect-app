@@ -60,3 +60,9 @@ Trier à la main : garages, chaînes, communes et simples changements de sociét
 ## Kit du oui
 
 `affiche.py` : affiche A4 au nom du camping. Marche à suivre complète : `docs/KIT_OUI.md`.
+
+## Offices de tourisme et syndicats (accord du 25/12/2026)
+
+`envoyer_partenaires.py AAAA-MM-JJ <dossier> [--essai]` : 10 mails de présentation au plus, à partir du 5/01/2027, textes lus dans la collection privée « partenaires » du fichier de prospects. Aucune relance ni réponse sans nouvel accord.
+
+Le tri de la réserve (sites lus le 25/12/2026) est dans la collection privée « tri_reserve » : `pret` = une soirée vérifiée sur leur site, fiche encore à écrire.
