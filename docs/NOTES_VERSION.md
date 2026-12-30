@@ -8,6 +8,34 @@ que l'utilisateur gagne, pas ce que le code fait.
 
 ---
 
+## 1.3.0
+
+### Français
+
+```
+• Nouveau : commandez votre pain, vos viennoiseries et vos repas dans
+  l'app, si votre camping le propose. Vous payez à l'accueil.
+• Les messages importants du camping s'affichent en haut de l'accueil
+  pendant 24 heures.
+• Gérants : totaux à préparer, total par famille, nombre de places par
+  repas, jours sans pain.
+• Gérants : prévenez tous vos vacanciers en une fois.
+```
+
+### English
+
+```
+• New: order your bread, pastries and meals in the app, if your campsite
+  offers it. You pay at reception.
+• Important messages from the campsite stay at the top of the home screen
+  for 24 hours.
+• Managers: totals to prepare, total per family, places per meal, days
+  without bread.
+• Managers: notify all your guests at once.
+```
+
+---
+
 ## 1.2.2
 
 ### Français
@@ -199,8 +227,8 @@ alike.
 
 | À vérifier | Où |
 |---|---|
-| `MARKETING_VERSION = 1.1.0` | `ios/App/App.xcodeproj/project.pbxproj` |
-| `versionName "1.1.0"` | `android/app/build.gradle` |
+| `MARKETING_VERSION = 1.3.0` | `ios/App/App.xcodeproj/project.pbxproj` |
+| `versionName "1.3.0"` | `android/app/build.gradle` |
 | Numéro de build | s'aligne seul sur `$CI_BUILD_NUMBER` (Xcode Cloud) |
 | `versionCode` Android | automatique, minutes depuis 1970 |
 

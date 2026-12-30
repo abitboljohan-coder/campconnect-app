@@ -106,6 +106,13 @@ dossiers** : ne démarrer que si un changement touche `src`, `public`, `ios`,
 `index.html`, `package.json`, `package-lock.json`, `vite.config.js` ou
 `capacitor.config.json`.
 
+**Build refusé : « ITMS-90186 Invalid Pre-Release Train »** (25 et 30/12/2026,
+builds 170 à 174) : la version du projet est déjà publiée sur l'App Store, Apple
+n'accepte plus aucun build sous ce numéro, TestFlight compris. Rien n'est cassé :
+augmenter `MARKETING_VERSION` et `versionName`. À faire dans le premier commit de
+l'app qui suit une version acceptée. Android ne part, lui, que si
+`android/whatsnew/` change.
+
 **Vérifier que le build est parti** (constat du 22/12/2026) : le dernier départ
 automatique de **Default** date du 3/10/2026. Depuis, aucune fusion n'en a
 déclenché ; les builds de la 1.2.1 et de la 1.2.2 ont été lancés à la main.
@@ -173,7 +180,7 @@ Studio. Voir `docs/PUBLICATION_ANDROID.md`.
 - Le numéro de build (`CURRENT_PROJECT_VERSION`) est fixé automatiquement par
   `ci_scripts/ci_pre_xcodebuild.sh` à `$CI_BUILD_NUMBER`. Ne pas le modifier à
   la main dans le projet : Xcode Cloud l'écrase de toute façon.
-- La version affichée aux utilisateurs (`MARKETING_VERSION`, 1.1.0) se change à
+- La version affichée aux utilisateurs (`MARKETING_VERSION`, 1.3.0) se change à
   la main, au moment d'une vraie livraison App Store.
 - Notifications : iOS ne passe pas par Firebase. Le jeton APNs brut est envoyé
   directement par `send-push` ; `GoogleService-Info.plist` est inutile. Voir
