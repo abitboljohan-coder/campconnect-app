@@ -421,4 +421,4 @@ limite de la veille (heure de Paris) ; le gérant voit le total à préparer, le
 total par famille, et marque « Encaissé ». Aucun paiement dans l'app. L'entrée
 n'apparaît sur l'accueil que si le camping propose au moins un produit.
 Tables `produits` et `commandes`, écriture vacancier par `commander()` seulement
-(`scripts/sql/2026-12-30_commandes.sql`, à appliquer avant la mise en ligne).
+(`scripts/sql/2026-12-30_commandes.sql`, appliqué le 30/12/2026).
