@@ -146,10 +146,27 @@ const ANNONCES = [
     created_at: ago(300), expire_at: dansHeures(48), vacanciers: { pseudo: 'Marc', avatar_emoji: '🚴' } },
 ]
 
+const PRODUITS = [
+  { id: 'prod-1', type: 'pain', nom: 'Baguette tradition', prix_centimes: 130 },
+  { id: 'prod-2', type: 'pain', nom: 'Croissant', prix_centimes: 120 },
+  { id: 'prod-3', type: 'pain', nom: 'Pain au chocolat', prix_centimes: 140 },
+  { id: 'prod-4', type: 'repas', nom: 'Paella géante', prix_centimes: 1200, jour: dansJours(2), detail: 'À 19 h 30, sur la terrasse' },
+].map(p => ({ camping_id: 'camp-demo', detail: null, jour: null, heure_limite: '23:59:00', actif: true, ...p }))
+const demoCommande = (v, p, quantite, jour = p.jour || dansJours(1)) => ({
+  id: `cmd-${v.id}-${p.id}-${jour}`, camping_id: 'camp-demo', vacancier_id: v.id, produit_id: p.id, jour, quantite,
+  nom: p.nom, prix_centimes: p.prix_centimes, pseudo: v.pseudo, emplacement: v.emplacement, payee: false,
+})
+const COMMANDES = VACS.flatMap((v, i) => [
+  demoCommande(v, PRODUITS[1], 2 + (i * 3) % 5), demoCommande(v, PRODUITS[0], 1 + i % 2),
+  ...(i % 2 ? [demoCommande(v, PRODUITS[3], 2 + i % 3)] : []),
+])
+
 const SEED = {
   signalements: SIGNALEMENTS,
   annonces: ANNONCES,
   avis_camping: [],
+  produits: PRODUITS,
+  commandes: COMMANDES,
   campings: [DEMO_CAMPING],
   vacanciers: VACS,
   groupes: GROUPES,
@@ -162,6 +179,17 @@ const SEED = {
   // L'espace gérant de la démo (/admin) : sans gérant, il restait sur l'écran
   // de connexion et la carte du code d'accès ne se montrait pas.
   gerants: [{ id: 'ger-demo', user_id: 'demo-uid', camping_id: 'camp-demo', campings: DEMO_CAMPING }],
+}
+
+// commander() : la démo n'a qu'une vacancière, Julie. Les contrôles d'heure et
+// de départ restent à l'écran ; la vraie base les refait.
+function demoCommander({ p_lignes = [] } = {}) {
+  for (const l of p_lignes) {
+    const i = COMMANDES.findIndex(c => c.vacancier_id === DEMO_VACANCIER.id && c.produit_id === l.produit_id && c.jour === l.jour)
+    if (i >= 0) COMMANDES.splice(i, 1)
+    if (l.quantite > 0) COMMANDES.push(demoCommande(DEMO_VACANCIER, PRODUITS.find(p => p.id === l.produit_id), l.quantite, l.jour))
+  }
+  return { ok: true }
 }
 
 class Query {
@@ -280,6 +308,7 @@ const RPC = {
     demoCleQR = Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('')
     return demoCleQR
   },
+  commander: demoCommander,
   mon_profil: () => (demoInscrit ? [DEMO_VACANCIER] : []),
   vacanciers_du_camping: () => VACS.map(v => ({ created_at: ago(600), date_depart: dansJours(4), banni: false, ...v })),
   vacanciers_presents: () => VACS.map(v => ({ id: v.id, avatar_emoji: v.avatar_emoji })),

@@ -16,6 +16,7 @@ import Map from './pages/Map'
 import Infos from './pages/Infos'
 import Signaler from './pages/Signaler'
 import Annonces from './pages/Annonces'
+import Commandes from './pages/Commandes'
 import Layout from './components/Layout'
 import { t, useLangue } from './i18n'
 import { appliquerTheme } from './design'
@@ -182,6 +183,7 @@ function App() {
             <Route path="/agenda" element={<Agenda camping={camping} vacancier={vacancier} />} />
             <Route path="/infos" element={<Infos camping={camping} />} />
             <Route path="/signaler" element={<Signaler camping={camping} vacancier={vacancier} />} />
+            <Route path="/commandes" element={<Commandes camping={camping} vacancier={vacancier} />} />
             <Route path="/annonces" element={<Annonces camping={camping} vacancier={vacancier} />} />
             <Route path="/profil" element={
               <Profil camping={camping} vacancier={vacancier} onUpdate={setVacancier} onLogout={() => {
