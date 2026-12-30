@@ -5,6 +5,7 @@ import { estPresent } from '../../lib/presence'
 import { lireVacanciersDuCamping } from '../../lib/vacanciers'
 import { toast } from '../../toast'
 import StatCard from '../components/StatCard'
+import PrevenirVacanciers from '../components/PrevenirVacanciers'
 import { estActuel } from '../../lib/groupes'
 import { lienRejoindre } from '../lib/liens'
 import { lireAccesCamping, msAvantNouveauCode } from '../lib/accesCamping'
@@ -324,6 +325,12 @@ export default function Overview({ camping }) {
     </Section>
   )
 
+  const prevenir = (
+    <Section titre="Prévenir tous les vacanciers">
+      <PrevenirVacanciers camping={camping} />
+    </Section>
+  )
+
   const code = <AccessCodeCard camping={camping} grand={!etroit} />
 
   // Au téléphone, une seule colonne dans l'ordre de la journée ; à l'écran,
@@ -332,6 +339,7 @@ export default function Overview({ camping }) {
     return (
       <Pile espace="xl">
         {code}
+        {prevenir}
         {aTraiter}
         {aujourdhui}
         {chiffres}
@@ -352,7 +360,7 @@ export default function Overview({ camping }) {
         display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(400px, 100%), 1fr))',
         gap: espace.xl, alignItems: 'start',
       }}>
-        <Pile espace="xl">{code}{aujourdhui}</Pile>
+        <Pile espace="xl">{code}{prevenir}{aujourdhui}</Pile>
         <Pile espace="xl">{aTraiter}{chiffres}{departsDuJour}{inscriptions}{groupes}</Pile>
       </div>
     </Pile>

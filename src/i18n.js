@@ -126,6 +126,7 @@ const STRINGS = {
   'accueil.publier':       { fr: 'Publier', en: 'Post', es: 'Publicar', nl: 'Plaatsen' },
   'accueil.publication':   { fr: 'Publication…', en: 'Posting…', es: 'Publicando…', nl: 'Plaatsen…' },
 
+  'avis.titre': { fr: 'Message du camping', en: 'Message from the campsite', es: 'Mensaje del camping', nl: 'Bericht van de camping' },
   'accueil.err_statut': { fr: 'Impossible de publier votre statut pour le moment.', en: "Couldn't post your update right now.", es: 'No se pudo publicar tu estado ahora.', nl: 'Kon je update nu niet plaatsen.' },
 
   'accueil.en_ligne': { fr: 'en ligne', en: 'online', es: 'en línea', nl: 'online' },

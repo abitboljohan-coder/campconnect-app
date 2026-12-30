@@ -149,6 +149,7 @@ const ANNONCES = [
 const SEED = {
   signalements: SIGNALEMENTS,
   annonces: ANNONCES,
+  avis_camping: [],
   campings: [DEMO_CAMPING],
   vacanciers: VACS,
   groupes: GROUPES,
