@@ -414,3 +414,11 @@ Priorités actuelles :
 - sécurisation RLS
 - amélioration des statistiques
 - pilote 2026
+## Commande de pain et réservation de repas
+
+Demandé par un gérant le 30/12/2026. Le vacancier commande avant l'heure
+limite de la veille (heure de Paris) ; le gérant voit le total à préparer, le
+total par famille, et marque « Encaissé ». Aucun paiement dans l'app. L'entrée
+n'apparaît sur l'accueil que si le camping propose au moins un produit.
+Tables `produits` et `commandes`, écriture vacancier par `commander()` seulement
+(`scripts/sql/2026-12-30_commandes.sql`, à appliquer avant la mise en ligne).

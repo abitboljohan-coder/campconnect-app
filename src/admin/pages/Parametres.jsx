@@ -83,7 +83,7 @@ export default function Parametres({ camping, session, setCamping }) {
   }
 
   async function resetDonnees() {
-    const confirmText = `Êtes-vous sûr de vouloir supprimer TOUTES les données de la saison ?\n\nCela supprimera :\n• Tous les vacanciers\n• Tous les groupes et messages\n• Toutes les inscriptions\n\nCette action est irréversible. Tapez "CONFIRMER" pour continuer.`
+    const confirmText = `Êtes-vous sûr de vouloir supprimer TOUTES les données de la saison ?\n\nCela supprimera :\n• Tous les vacanciers\n• Tous les groupes et messages\n• Toutes les inscriptions\n• Toutes les commandes de pain et de repas, même non encaissées\n\nCette action est irréversible. Tapez "CONFIRMER" pour continuer.`
     const input = prompt(confirmText)
     if (input !== 'CONFIRMER') { alert('Opération annulée.'); return }
 
@@ -110,6 +110,7 @@ export default function Parametres({ camping, session, setCamping }) {
       if (groupeIds.length > 0) {
         await supabase.from('groupes').delete().eq('camping_id', camping.id)
       }
+      await supabase.from('commandes').delete().eq('camping_id', camping.id)
       await supabase.from('vacanciers').delete().eq('camping_id', camping.id)
 
       flash('success', 'Toutes les données ont été réinitialisées.')

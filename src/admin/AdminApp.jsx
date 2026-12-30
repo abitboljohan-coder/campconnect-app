@@ -6,6 +6,7 @@ import AdminLayout from './AdminLayout'
 import Overview from './pages/Overview'
 import Apparence from './pages/Apparence'
 import Animations from './pages/Animations'
+import CommandesAdmin from './pages/Commandes'
 import Carte from './pages/Carte'
 import Stats from './pages/Stats'
 import Moderation from './pages/Moderation'
@@ -148,6 +149,7 @@ export default function AdminApp() {
               <Apparence camping={camping} setCamping={setCamping} />
             } />
             <Route path="/admin/animations" element={<Animations camping={camping} />} />
+            <Route path="/admin/commandes" element={<CommandesAdmin camping={camping} />} />
             <Route path="/admin/carte" element={<Carte camping={camping} setCamping={setCamping} />} />
             <Route path="/admin/infos" element={<InfosAdmin camping={camping} setCamping={setCamping} />} />
             <Route path="/admin/stats" element={<Stats camping={camping} />} />

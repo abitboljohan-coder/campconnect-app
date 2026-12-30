@@ -27,6 +27,10 @@ const QUOTIDIEN = [
   { path: '/admin/moderation',   icone: 'bouclier',   label: 'Modération', court: 'Modérer' },
 ]
 
+// Quotidien aussi, mais la barre du bas s'arrête à cinq cibles : sur téléphone,
+// l'entrée ouvre la feuille « Réglages ».
+const COMMANDES = { path: '/admin/commandes', icone: 'panier', label: 'Pain et repas' }
+
 const CONFIGURATION = [
   { path: '/admin/carte',      icone: 'carte',     label: 'Carte' },
   { path: '/admin/apparence',  icone: 'apparence', label: 'Apparence' },
@@ -211,7 +215,7 @@ export default function AdminLayout({ gerant, camping, onLogout }) {
     if (confirm('Se déconnecter de l’espace gérant ? Il faudra retaper votre mot de passe.')) onLogout()
   }
 
-  const dansConfiguration = CONFIGURATION.some(i => pathname.startsWith(i.path))
+  const dansConfiguration = [COMMANDES, ...CONFIGURATION].some(i => pathname.startsWith(i.path))
   const nouveaux = useSignalementsNouveaux(camping?.id, pathname)
   const badgeDe = path => (path === '/admin/signalements' ? nouveaux : 0)
 
@@ -240,6 +244,7 @@ export default function AdminLayout({ gerant, camping, onLogout }) {
                aria-label="Menu de l'administration">
             <TitreGroupe>Au quotidien</TitreGroupe>
             {QUOTIDIEN.map(item => <LienMenu key={item.path} item={item} badge={badgeDe(item.path)} />)}
+            <LienMenu item={COMMANDES} />
 
             <TitreGroupe>Configuration</TitreGroupe>
             {CONFIGURATION.map(item => <LienMenu key={item.path} item={item} />)}
@@ -350,7 +355,7 @@ export default function AdminLayout({ gerant, camping, onLogout }) {
           <Pile espace="md">
             <Texte variante="sousTitre" as="h2">Configuration</Texte>
             <Pile espace="xs">
-              {CONFIGURATION.map(item => (
+              {[COMMANDES, ...CONFIGURATION].map(item => (
                 <NavLink key={item.path} to={item.path} onClick={fermerReglages} style={({ isActive }) => ({
                   display: 'flex', alignItems: 'center', gap: espace.md,
                   padding: `14px ${espace.md}px`, minHeight: 52,
