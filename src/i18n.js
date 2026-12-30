@@ -150,6 +150,10 @@ const STRINGS = {
   'cmd.err_depart': { fr: 'Votre séjour se termine avant ce jour.', en: 'Your stay ends before this day.', es: 'Tu estancia termina antes de ese día.', nl: 'Je verblijf eindigt vóór deze dag.' },
   'cmd.err_payee': { fr: 'Déjà payé : adressez-vous à l’accueil.', en: 'Already paid: please ask at reception.', es: 'Ya pagado: pregunta en recepción.', nl: 'Al betaald: vraag het bij de receptie.' },
   'cmd.err_produit': { fr: 'Ce produit n’est plus proposé.', en: 'This item is no longer available.', es: 'Este producto ya no está disponible.', nl: 'Dit product is niet meer beschikbaar.' },
+  'cmd.aucun_jour': { fr: 'Pas de pain à commander avant votre départ.', en: 'No bread to order before you leave.', es: 'No hay pan para pedir antes de tu salida.', nl: 'Geen brood te bestellen vóór je vertrek.' },
+  'cmd.places': { fr: 'Places libres : {n}', en: 'Places left: {n}', es: 'Plazas libres: {n}', nl: 'Vrije plaatsen: {n}' },
+  'cmd.err_complet': { fr: 'Il n’y a plus assez de places.', en: 'There are not enough places left.', es: 'No quedan suficientes plazas.', nl: 'Er zijn niet genoeg plaatsen meer.' },
+  'cmd.err_sans_pain': { fr: 'Pas de pain ce jour-là.', en: 'No bread on that day.', es: 'Ese día no hay pan.', nl: 'Die dag is er geen brood.' },
   'cmd.err_banni': { fr: 'Votre compte ne peut plus commander. Adressez-vous à la réception.', en: 'Your account can no longer order. Please ask at reception.', es: 'Tu cuenta ya no puede pedir. Pregunta en recepción.', nl: 'Je account kan niet meer bestellen. Vraag het bij de receptie.' },
   'accueil.err_statut': { fr: 'Impossible de publier votre statut pour le moment.', en: "Couldn't post your update right now.", es: 'No se pudo publicar tu estado ahora.', nl: 'Kon je update nu niet plaatsen.' },
 

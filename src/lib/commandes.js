@@ -38,10 +38,13 @@ export function lirePrix(texte) {
   return c <= 100000 ? c : null
 }
 
-/** Jours où commander du pain : de demain à J+7, sans dépasser le départ. */
-export function joursPain(depart, maintenant = maintenantParis()) {
+/** 1 = lundi … 7 = dimanche, comme dans la base. */
+export const jourSemaine = jour => new Date(`${jour}T12:00:00Z`).getUTCDay() || 7
+
+/** Jours où commander du pain : de demain à J+7, sans dépasser le départ ni tomber un jour sans pain. */
+export function joursPain(depart, maintenant = maintenantParis(), sansPain = []) {
   return Array.from({ length: JOURS_PROPOSES }, (_, i) => ajouterJours(maintenant.jour, i + 1))
-    .filter(j => !depart || j <= depart)
+    .filter(j => (!depart || j <= depart) && !sansPain.includes(jourSemaine(j)))
 }
 
 /** Encore commandable pour ce jour ? La limite est la veille, à heure_limite. */
@@ -92,5 +95,18 @@ export async function lireCommandes(filtrer) {
 }
 
 export const lireProduits = campingId => supabase.from('produits')
-  .select('id, type, nom, detail, prix_centimes, heure_limite, jour, actif')
+  .select('id, type, nom, detail, prix_centimes, heure_limite, jour, actif, places')
   .eq('camping_id', campingId).order('nom')
+
+/** Jours de la semaine sans pain : [1, 7] pour lundi et dimanche. */
+export async function lireJoursSansPain(campingId) {
+  const { data, error } = await supabase.from('reglages_commandes')
+    .select('jours_sans_pain').eq('camping_id', campingId).maybeSingle()
+  return { data: data?.jours_sans_pain || [], error }
+}
+
+/** Places encore libres des repas limités : { [produit_id]: nombre }. */
+export async function lirePlaces(campingId) {
+  const { data, error } = await supabase.rpc('places_restantes', { p_camping_id: campingId })
+  return { data: Object.fromEntries((data || []).map(p => [p.produit_id, p.restantes])), error }
+}

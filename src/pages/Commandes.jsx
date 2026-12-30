@@ -3,30 +3,36 @@ import { supabase } from '../supabase'
 import { toast } from '../toast'
 import { t, locale, useLangue } from '../i18n'
 import {
-  lireProduits, lireCommandes, joursPain, estOuvert, libelleJour, libellePrix, maintenantParis, montant, QUANTITE_MAX,
+  ajouterJours, lireProduits, lireCommandes, joursPain, estOuvert, libelleJour, libellePrix, maintenantParis, montant, lireJoursSansPain, lirePlaces, QUANTITE_MAX,
 } from '../lib/commandes'
 import ErreurReseau from '../components/ErreurReseau'
 import { Bouton, Carte, Pile, Puce, Texte, Vide, couleur, espace, graisse, rayon } from '../design'
 
 const cleDe = (produitId, jour) => `${produitId}|${jour}`
-const ERREURS = ['trop_tard', 'depart', 'payee', 'produit', 'banni']
+const ERREURS = ['trop_tard', 'depart', 'payee', 'produit', 'banni', 'complet', 'sans_pain']
 
 export default function Commandes({ camping, vacancier }) {
   useLangue()
   const [produits, setProduits] = useState(null)
   const [commandes, setCommandes] = useState([])
   const [panier, setPanier] = useState({})   // seulement ce qui a changé : { cle: quantite }
+  const [sansPain, setSansPain] = useState([])
+  const [places, setPlaces] = useState({})   // repas limités : places encore libres
   const [echec, setEchec] = useState(false)
   const [envoi, setEnvoi] = useState(false)
   const [jour, setJour] = useState(null)
 
   const charger = useCallback(async () => {
-    const [p, c] = await Promise.all([
+    const [p, c, s, r] = await Promise.all([
       lireProduits(camping.id),
       lireCommandes(q => q.eq('vacancier_id', vacancier.id)),
+      lireJoursSansPain(camping.id),
+      lirePlaces(camping.id),
     ])
-    if (p.error || c.error) { setEchec(true); return }
+    if (p.error || c.error || s.error || r.error) { setEchec(true); return }
     setEchec(false)
+    setSansPain(s.data)
+    setPlaces(r.data)
     setProduits(p.data.filter(x => x.actif))
     setCommandes(c.data.filter(x => x.vacancier_id === vacancier.id))
   }, [camping.id, vacancier.id])
@@ -38,7 +44,7 @@ export default function Commandes({ camping, vacancier }) {
 
   const lang = locale()
   const maintenant = maintenantParis()
-  const jours = joursPain(vacancier.date_depart, maintenant)
+  const jours = joursPain(vacancier.date_depart, maintenant, sansPain)
   const jourPain = jours.includes(jour) ? jour : jours[0]
   const pains = produits.filter(p => p.type === 'pain')
   const repas = produits.filter(p => p.type === 'repas' && p.jour > maintenant.jour
@@ -46,6 +52,9 @@ export default function Commandes({ camping, vacancier }) {
     .sort((a, b) => a.jour.localeCompare(b.jour))
 
   const existante = (p, j) => commandes.find(c => c.produit_id === p.id && c.jour === j)
+  // Mes propres places déjà réservées comptent dans ce que je peux garder.
+  const maximum = (p, j) => (p.places == null ? QUANTITE_MAX
+    : Math.min(QUANTITE_MAX, (existante(p, j)?.quantite ?? 0) + (places[p.id] ?? 0)))
   const quantite = (p, j) => panier[cleDe(p.id, j)] ?? existante(p, j)?.quantite ?? 0
   function changer(p, j, q) {
     const cle = cleDe(p.id, j)
@@ -88,6 +97,7 @@ export default function Commandes({ camping, vacancier }) {
     <LigneProduit key={p.id + j} produit={p} lang={lang} quantite={quantite(p, j)}
                   ouvert={estOuvert(p, j, maintenant) && !existante(p, j)?.payee}
                   payee={existante(p, j)?.payee}
+                  maximum={maximum(p, j)} restantes={p.places == null ? null : places[p.id] ?? 0}
                   sous={p.type === 'repas' ? libelleJour(j, lang) : null}
                   onChange={q => changer(p, j, q)} />
   )
@@ -103,12 +113,12 @@ export default function Commandes({ camping, vacancier }) {
         <Pile espace="md">
           <Texte variante="sousTitre" as="h2">{t('cmd.pain')}</Texte>
           {jours.length === 0
-            ? <Texte variante="doux">{t('cmd.err_depart')}</Texte>
+            ? <Texte variante="doux">{t('cmd.aucun_jour')}</Texte>
             : <>
                 <div style={{ display: 'flex', gap: espace.sm, overflowX: 'auto', margin: `0 -${espace.lg}px`, padding: `2px ${espace.lg}px` }}>
-                  {jours.map((j, i) => (
+                  {jours.map(j => (
                     <Puce key={j} actif={j === jourPain} taille="sm" onClick={() => setJour(j)} style={{ flexShrink: 0 }}>
-                      {i === 0 ? t('cmd.demain') : libelleJour(j, lang, 'short')}
+                      {j === ajouterJours(maintenant.jour, 1) ? t('cmd.demain') : libelleJour(j, lang, 'short')}
                     </Puce>
                   ))}
                 </div>
@@ -156,13 +166,18 @@ export default function Commandes({ camping, vacancier }) {
   )
 }
 
-function LigneProduit({ produit, quantite, ouvert, payee, sous, lang, onChange }) {
+function LigneProduit({ produit, quantite, maximum, restantes, ouvert, payee, sous, lang, onChange }) {
   return (
     <Carte padding={espace.md} style={{ display: 'flex', alignItems: 'center', gap: espace.md }}>
       <div style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
         <Texte variante="corps" as="div" style={{ fontWeight: graisse.fort }}>{produit.nom}</Texte>
         {sous && <Texte variante="micro" as="div">{sous}</Texte>}
         {produit.detail && <Texte variante="micro" as="div">{produit.detail}</Texte>}
+        {ouvert && restantes !== null && (
+          <Texte variante="micro" as="div" style={{ fontWeight: graisse.fort, color: restantes ? undefined : couleur.danger }}>
+            {restantes ? t('cmd.places', { n: restantes }) : t('commun.complet')}
+          </Texte>
+        )}
         <Texte variante="micro" as="div">
           {libellePrix(produit.prix_centimes, lang)} · {payee ? t('cmd.payee')
             : ouvert ? t('cmd.avant', { heure: produit.heure_limite.slice(0, 5) }) : t('cmd.ferme')}
@@ -171,7 +186,7 @@ function LigneProduit({ produit, quantite, ouvert, payee, sous, lang, onChange }
       <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
         <Pas signe="−" libelle={t('cmd.moins', { nom: produit.nom })} disabled={!ouvert || quantite <= 0} onClick={() => onChange(quantite - 1)} />
         <span aria-live="polite" style={{ minWidth: 30, textAlign: 'center', fontSize: 17, fontWeight: graisse.titre, color: couleur.texte }}>{quantite}</span>
-        <Pas signe="+" libelle={t('cmd.plus', { nom: produit.nom })} disabled={!ouvert || quantite >= QUANTITE_MAX} onClick={() => onChange(quantite + 1)} />
+        <Pas signe="+" libelle={t('cmd.plus', { nom: produit.nom })} disabled={!ouvert || quantite >= maximum} onClick={() => onChange(quantite + 1)} />
       </div>
     </Carte>
   )
