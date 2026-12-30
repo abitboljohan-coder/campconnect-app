@@ -18,6 +18,7 @@
 // Déclenchée par un Database Webhook Supabase sur INSERT de :
 //   • messages    → notifie les membres présents du groupe (sauf l'auteur)
 //   • animations  → notifie tous les vacanciers présents du camping (si publiée)
+//   • avis_camping → message du gérant à tous les vacanciers présents
 //
 // Secrets requis (supabase secrets set ...) :
 //   FCM_SERVICE_ACCOUNT   = contenu JSON du compte de service Firebase (Android)
@@ -269,6 +270,26 @@ async function tokensForVacanciers(vacIds: string[], excludeVacId?: string): Pro
   return data || []
 }
 
+// Tous les appareils des vacanciers présents. Filtré en base et lu par pages :
+// une saison compte plus de vacanciers que les 1 000 lignes d'une réponse, et
+// une liste de plusieurs centaines d'identifiants ne tient pas dans une adresse.
+async function tokensDuCamping(campingId: string): Promise<Tok[]> {
+  const jour = todayISO()
+  const tous: Tok[] = []
+  for (let debut = 0; ; debut += 1000) {
+    const { data, error } = await admin
+      .from('push_tokens')
+      .select('token, device_id, platform, vacanciers!inner(camping_id)')
+      .eq('vacanciers.camping_id', campingId)
+      .or(`date_depart.is.null,date_depart.gte.${jour}`, { referencedTable: 'vacanciers' })
+      .order('device_id')
+      .range(debut, debut + 999)
+    if (error) throw error
+    tous.push(...(data as unknown as Tok[]))
+    if (data.length < 1000) return tous
+  }
+}
+
 const ok = () => new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } })
 
 // ── Point d'entrée ───────────────────────────────────────────────────────────
@@ -316,17 +337,21 @@ Deno.serve(async (req) => {
     // ── Nouvelle animation publiée ─────────────────────────────────────────
     if (table === 'animations') {
       if (!rec.publiee) return ok()
-      const { data: vacs } = await admin
-        .from('vacanciers').select('id, date_depart').eq('camping_id', rec.camping_id)
-      const present = (vacs || [])
-        .filter((v: any) => !v.date_depart || v.date_depart >= todayISO())
-        .map((v: any) => v.id)
-
-      const tokens = await tokensForVacanciers(present)
       await sendToTokens(
-        tokens,
+        await tokensDuCamping(rec.camping_id),
         { title: 'Nouvelle animation 🎉', body: rec.titre || 'Une animation vient d\'être ajoutée' },
         { type: 'animation', animation_id: String(rec.id) },
+      )
+      return ok()
+    }
+
+    // ── Message du gérant à tout le camping ────────────────────────────────
+    if (table === 'avis_camping') {
+      const { data: camping } = await admin.from('campings').select('nom').eq('id', rec.camping_id).single()
+      await sendToTokens(
+        await tokensDuCamping(rec.camping_id),
+        { title: `📢 ${camping?.nom || 'Votre camping'}`, body: String(rec.texte || '') },
+        { type: 'avis', avis_id: String(rec.id) },
       )
       return ok()
     }

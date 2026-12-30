@@ -7,6 +7,7 @@ import { avatarsPresentsParGroupe } from '../lib/presence'
 import { lirePresents } from '../lib/vacanciers'
 import { t, useLangue } from '../i18n'
 import Meteo from '../components/Meteo'
+import AvisCamping from '../components/AvisCamping'
 import MenuModeration from '../components/MenuModeration'
 import MiniFiche from '../components/MiniFiche'
 import { chargerBlocages, estBloque } from '../lib/moderation'
@@ -115,6 +116,8 @@ export default function Accueil({ camping, vacancier, enLigne = 0 }) {
           compteursConnus={!erreurReseau}
         />
       </div>
+
+      <AvisCamping camping={camping} />
 
       <Meteo camping={camping} />
 

@@ -172,6 +172,14 @@ Affiche :
 
 ---
 
+## Prévenir tous les vacanciers
+
+Depuis l'accueil gérant : un message de 200 caractères, envoyé en notification
+aux vacanciers présents et affiché 24 h sur leur accueil. 5 messages par 24 h.
+Table `avis_camping` (`scripts/sql/2026-12-30_avis_camping.sql`).
+
+---
+
 ## Animations
 
 Gestion complète :

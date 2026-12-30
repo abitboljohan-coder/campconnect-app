@@ -102,6 +102,7 @@ export async function registerPush({ camping, vacancier } = {}) {
 function ouvrir(data) {
   if (data?.groupe_id)                 window.location.href = `/chat/${data.groupe_id}`
   else if (data?.type === 'animation') window.location.href = '/agenda'
+  else if (data?.type === 'avis')      window.location.href = '/'
 }
 
 let _idNotif = 0
