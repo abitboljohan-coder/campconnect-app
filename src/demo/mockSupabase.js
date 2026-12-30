@@ -150,8 +150,8 @@ const PRODUITS = [
   { id: 'prod-1', type: 'pain', nom: 'Baguette tradition', prix_centimes: 130 },
   { id: 'prod-2', type: 'pain', nom: 'Croissant', prix_centimes: 120 },
   { id: 'prod-3', type: 'pain', nom: 'Pain au chocolat', prix_centimes: 140 },
-  { id: 'prod-4', type: 'repas', nom: 'Paella géante', prix_centimes: 1200, jour: dansJours(2), detail: 'À 19 h 30, sur la terrasse' },
-].map(p => ({ camping_id: 'camp-demo', detail: null, jour: null, heure_limite: '23:59:00', actif: true, ...p }))
+  { id: 'prod-4', type: 'repas', nom: 'Paella géante', prix_centimes: 1200, jour: dansJours(2), detail: 'À 19 h 30, sur la terrasse', places: 12 },
+].map(p => ({ camping_id: 'camp-demo', detail: null, jour: null, places: null, heure_limite: '23:59:00', actif: true, ...p }))
 const demoCommande = (v, p, quantite, jour = p.jour || dansJours(1)) => ({
   id: `cmd-${v.id}-${p.id}-${jour}`, camping_id: 'camp-demo', vacancier_id: v.id, produit_id: p.id, jour, quantite,
   nom: p.nom, prix_centimes: p.prix_centimes, pseudo: v.pseudo, emplacement: v.emplacement, payee: false,
@@ -167,6 +167,7 @@ const SEED = {
   avis_camping: [],
   produits: PRODUITS,
   commandes: COMMANDES,
+  reglages_commandes: [{ camping_id: 'camp-demo', jours_sans_pain: [1] }],
   campings: [DEMO_CAMPING],
   vacanciers: VACS,
   groupes: GROUPES,
@@ -309,6 +310,8 @@ const RPC = {
     return demoCleQR
   },
   commander: demoCommander,
+  places_restantes: () => PRODUITS.filter(p => p.places).map(p => ({ produit_id: p.id,
+    restantes: Math.max(0, p.places - COMMANDES.filter(c => c.produit_id === p.id).reduce((s, c) => s + c.quantite, 0)) })),
   mon_profil: () => (demoInscrit ? [DEMO_VACANCIER] : []),
   vacanciers_du_camping: () => VACS.map(v => ({ created_at: ago(600), date_depart: dansJours(4), banni: false, ...v })),
   vacanciers_presents: () => VACS.map(v => ({ id: v.id, avatar_emoji: v.avatar_emoji })),

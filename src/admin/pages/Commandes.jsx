@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../supabase'
 import { toast } from '../../toast'
 import {
-  ajouterJours, libelleJour, libellePrix, lireCommandes, lirePrix, lireProduits, maintenantParis, montant, parFamille, totauxParProduit,
+  ajouterJours, libelleJour, libellePrix, lireCommandes, lireJoursSansPain, lirePlaces, lirePrix, lireProduits, maintenantParis, montant, parFamille, totauxParProduit,
 } from '../../lib/commandes'
 import ErreurReseau from '../../components/ErreurReseau'
 import { Champ, Icone, Pile, Puce, espace, graisse } from '../../design'
@@ -154,19 +154,22 @@ function AEncaisser({ camping }) {
   )
 }
 
-const VIERGE = { type: 'pain', nom: '', prix: '', detail: '', heure_limite: '20:00', jour: '' }
+const VIERGE = { type: 'pain', nom: '', prix: '', detail: '', heure_limite: '20:00', jour: '', places: '' }
+const SEMAINE = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
 
 function Produits({ camping }) {
   const [produits, setProduits] = useState(null)
   const [echec, setEchec] = useState(false)
   const [forme, setForme] = useState(VIERGE)
   const [envoi, setEnvoi] = useState(false)
+  const [libres, setLibres] = useState({})
   const demain = ajouterJours(maintenantParis().jour, 1)
 
   const charger = useCallback(async () => {
-    const { data, error } = await lireProduits(camping.id)
+    const [{ data, error }, places] = await Promise.all([lireProduits(camping.id), lirePlaces(camping.id)])
     setEchec(!!error)
     if (!error) setProduits(data)
+    setLibres(places.data)
   }, [camping.id])
   useEffect(() => { charger() }, [charger]) // eslint-disable-line react-hooks/set-state-in-effect
 
@@ -178,10 +181,14 @@ function Produits({ camping }) {
     if (envoi) return
     const prix_centimes = lirePrix(forme.prix)
     if (prix_centimes === null) { toast('Prix à écrire comme 1,20', 'erreur'); return }
+    const places = repas && forme.places !== '' ? Number(forme.places) : null
+    if (places !== null && !(Number.isInteger(places) && places >= 1 && places <= 2000)) {
+      toast('Nombre de places entre 1 et 2 000', 'erreur'); return
+    }
     setEnvoi(true)
     const valeurs = {
       nom: forme.nom.trim(), detail: forme.detail.trim() || null, prix_centimes,
-      heure_limite: forme.heure_limite, jour: repas ? forme.jour : null,
+      heure_limite: forme.heure_limite, jour: repas ? forme.jour : null, places,
     }
     const { error } = forme.id
       ? await supabase.from('produits').update(valeurs).eq('id', forme.id)
@@ -200,7 +207,7 @@ function Produits({ camping }) {
   }
 
   function modifier(p) {
-    setForme({ ...p, prix: euros(p.prix_centimes), detail: p.detail || '', heure_limite: p.heure_limite.slice(0, 5), jour: p.jour || '' })
+    setForme({ ...p, prix: euros(p.prix_centimes), detail: p.detail || '', heure_limite: p.heure_limite.slice(0, 5), jour: p.jour || '', places: p.places ?? '' })
     document.getElementById('forme-produit')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }
 
@@ -223,6 +230,7 @@ function Produits({ camping }) {
             <Champ libelle="Nom" value={forme.nom} onChange={poser('nom')} maxLength={60} required placeholder={repas ? 'Paella géante' : 'Croissant'} />
             <Champ libelle={repas ? 'Prix par personne (€)' : 'Prix (€)'} value={forme.prix} onChange={poser('prix')} inputMode="decimal" required placeholder={repas ? '12' : '1,20'} />
             {repas && <Champ libelle="Date du repas" type="date" min={demain} value={forme.jour} onChange={poser('jour')} required />}
+            {repas && <Champ libelle="Nombre de places (facultatif)" type="number" min={1} max={2000} step={1} inputMode="numeric" value={forme.places} onChange={poser('places')} aide="Vide : pas de limite." />}
             <Champ libelle="Commandes jusqu’à (la veille)" type="time" value={forme.heure_limite} onChange={poser('heure_limite')} required />
             <Champ libelle="Précision (facultatif)" value={forme.detail} onChange={poser('detail')} maxLength={200} placeholder={repas ? 'À 19 h 30, sur la terrasse' : 'À retirer dès 8 h à l’accueil'} />
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: espace.sm }}>
@@ -232,12 +240,13 @@ function Produits({ camping }) {
           </Pile>
         </form>
       </Bloc>
+      <JoursSansPain camping={camping} />
       {visibles.length > 0 && (
         <Bloc titre="Proposés aux vacanciers">
           <div>
             {visibles.map(p => (
               <Ligne key={p.id} gauche={p.nom} droite={libellePrix(p.prix_centimes)} pale={!p.actif}
-                     sous={`${p.jour ? `${libelleJour(p.jour)} · ` : ''}jusqu’à ${p.heure_limite.slice(0, 5)} la veille${p.actif ? '' : ' · retiré de la vente'}`}>
+                     sous={`${p.jour ? `${libelleJour(p.jour)} · ` : ''}jusqu’à ${p.heure_limite.slice(0, 5)} la veille${p.places ? ` · ${libres[p.id] ?? p.places} places libres sur ${p.places}` : ''}${p.actif ? '' : ' · retiré de la vente'}`}>
                 <button type="button" style={bouton.secondaire} onClick={() => modifier(p)}>Modifier</button>
                 <button type="button" style={bouton.secondaire} onClick={() => basculer(p)}>{p.actif ? 'Retirer' : 'Remettre'}</button>
               </Ligne>
@@ -246,6 +255,40 @@ function Produits({ camping }) {
         </Bloc>
       )}
     </>
+  )
+}
+
+/** Un appui ferme le jour, un autre le rouvre : rien à enregistrer. */
+function JoursSansPain({ camping }) {
+  const [jours, setJours] = useState(null)
+  const [envoi, setEnvoi] = useState(false)
+  useEffect(() => {
+    let actif = true
+    lireJoursSansPain(camping.id).then(({ data, error }) => { if (actif && !error) setJours(data) })
+    return () => { actif = false }
+  }, [camping.id])
+
+  async function basculer(n) {
+    const suite = jours.includes(n) ? jours.filter(x => x !== n) : [...jours, n].sort()
+    setEnvoi(true)
+    const { error } = await supabase.from('reglages_commandes').upsert({ camping_id: camping.id, jours_sans_pain: suite })
+    setEnvoi(false)
+    if (error) { toast(traduireErreur(error), 'erreur'); return }
+    setJours(suite)
+  }
+
+  if (!jours) return null
+  return (
+    <Bloc titre="Jours sans pain">
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: espace.sm }}>
+        {SEMAINE.map((nom, i) => (
+          <Puce key={nom} taille="sm" actif={jours.includes(i + 1)} disabled={envoi} onClick={() => basculer(i + 1)}>{nom}</Puce>
+        ))}
+      </div>
+      <p style={{ margin: 0, fontSize: 13.5, color: jetons.texteDoux, lineHeight: 1.45 }}>
+        Touchez les jours où vous n’avez pas de pain. Les commandes déjà passées restent.
+      </p>
+    </Bloc>
   )
 }
 

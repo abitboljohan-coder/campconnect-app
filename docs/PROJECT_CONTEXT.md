@@ -422,3 +422,5 @@ total par famille, et marque « Encaissé ». Aucun paiement dans l'app. L'entr�
 n'apparaît sur l'accueil que si le camping propose au moins un produit.
 Tables `produits` et `commandes`, écriture vacancier par `commander()` seulement
 (`scripts/sql/2026-12-30_commandes.sql`, appliqué le 30/12/2026).
+Jours sans pain (`reglages_commandes`) et places par repas (`produits.places`,
+contrôlées sous verrou) : `scripts/sql/2026-12-30_commandes_places.sql`.

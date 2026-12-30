@@ -25,6 +25,10 @@ describe('commandes', () => {
     expect(joursPain('2027-07-14', m)).toEqual([])
     expect(joursPain(null, m)).toHaveLength(7)
   })
+  it('saute les jours sans pain', () => {
+    const m = { jour: '2027-07-16', heure: '10:00' }   // vendredi
+    expect(joursPain('2027-07-20', m, [1, 7])).toEqual(['2027-07-17', '2027-07-20'])
+  })
   it("ferme la veille à l'heure limite", () => {
     const p = { heure_limite: '20:00:00' }
     expect(estOuvert(p, '2027-07-15', { jour: '2027-07-14', heure: '19:59' })).toBe(true)
