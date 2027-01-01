@@ -4,7 +4,7 @@ Trois campings ont dit oui en novembre, ont reçu un simple lien, puis plus rien
 (`docs/STRATEGIE.md`). Désormais, dès qu'un camping dit oui ou demande à voir, tout est préparé **le jour même**.
 
 1. **Prévenir Johan tout de suite** : notification, nom du camping, ce qu'il a écrit, téléphone.
-2. **Son espace dans l'app** : reprendre `scripts/sql/seed_courte_vallee.sql` (nom, logo, couleurs, infos, animations).
+2. **Son espace dans l'app** : `app.campconnect.fr/direction` → « Nouveau camping », sans remplir comme une démo, puis logo, carte, infos et compte gérant depuis sa fiche.
    Uniquement ce qui est écrit sur son site. Ce qui manque reste « à compléter ». Jamais de code Wi-Fi, d'avis ni de chiffre inventé.
    Vérifier ensuite `https://app.campconnect.fr/join/<slug>` sur un écran de téléphone.
 3. **Son affiche A4** : `scripts/prospection/affiche.py`, puis regarder l'image et scanner le QR code.

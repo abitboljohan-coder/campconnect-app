@@ -161,7 +161,44 @@ const COMMANDES = VACS.flatMap((v, i) => [
   ...(i % 2 ? [demoCommande(v, PRODUITS[3], 2 + i % 3)] : []),
 ])
 
+// Options par camping (?options=1) : éteintes sinon, comme dans la vraie app,
+// pour que les captures des stores ne montrent pas ce que les campings n'ont pas.
+const AVEC_OPTIONS = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('options')
+const LIEUX = [
+  { id: 'lieu-1', camping_id: 'camp-demo', nom: 'Court de tennis', detail: 'Raquettes à l’accueil', ouvre: '09:00:00', ferme: '21:00:00', duree: 60, actif: true },
+  { id: 'lieu-2', camping_id: 'camp-demo', nom: 'Machine à laver', detail: null, ouvre: '08:00:00', ferme: '20:00:00', duree: 90, actif: true },
+]
+const demoReservation = (v, lieu, jour, heure, fin) => ({ id: `res-${v.id}-${jour}-${heure}`, camping_id: 'camp-demo', lieu_id: lieu.id,
+  vacancier_id: v.id, jour, heure, fin, pseudo: v.pseudo, emplacement: v.emplacement, lieux_reservables: { nom: lieu.nom } })
+const RESERVATIONS = AVEC_OPTIONS ? [
+  demoReservation(DEMO_VACANCIER, LIEUX[0], dansJours(1), '10:00:00', '11:00:00'),
+] : []
+const PRISES = [[dansJours(1), '11:00:00', '12:00:00'], [dansJours(1), '18:00:00', '19:00:00'], [dansJours(0), '20:00:00', '21:00:00']]
+const SERVICES = [
+  { id: 'serv-1', camping_id: 'camp-demo', nom: 'Départ tardif', detail: 'Jusqu’à 14 h', prix_centimes: 1500, actif: true },
+  { id: 'serv-2', camping_id: 'camp-demo', nom: 'Bouteille de gaz', detail: null, prix_centimes: 3200, actif: true },
+  { id: 'serv-3', camping_id: 'camp-demo', nom: 'Prêt d’un lit bébé', detail: null, prix_centimes: null, actif: true },
+]
+const demoDemande = (s, plus) => ({ id: `dem-${Date.now()}-${s.id}`, created_at: new Date().toISOString(), camping_id: 'camp-demo', vacancier_id: DEMO_VACANCIER.id,
+  nom: s.nom, prix_centimes: s.prix_centimes, message: null, statut: 'attente', reponse: null, pseudo: DEMO_VACANCIER.pseudo, emplacement: DEMO_VACANCIER.emplacement, ...plus })
+const DEMANDES = [demoDemande(SERVICES[2], { id: 'dem-1', statut: 'oui', reponse: 'Il vous attend à l’accueil.' }), demoDemande(SERVICES[0], { id: 'dem-2', message: 'Si possible jusqu’à 15 h' })]
+const ARRIVEES = [
+  { vacancier_id: 'vac-5', camping_id: 'camp-demo', jour: dansJours(0), heure: '16:30:00', personnes: 4, message: 'Une caravane de 7 m', pseudo: 'Léa', emplacement: 'A12' },
+  { vacancier_id: 'vac-2', camping_id: 'camp-demo', jour: dansJours(1), heure: '11:00:00', personnes: 2, message: null, pseudo: 'Marc', emplacement: null },
+]
+const AVIS_SEJOUR = [
+  { id: 'avs-1', camping_id: 'camp-demo', vacancier_id: 'vac-4', created_at: ago(900), note: 5, texte: 'Les enfants ont adoré le tournoi.', pseudo: 'Tom', emplacement: 'B07' },
+  { id: 'avs-2', camping_id: 'camp-demo', vacancier_id: 'vac-9', created_at: ago(2400), note: 4, texte: null, pseudo: null, emplacement: null },
+]
+
 const SEED = {
+  options_camping: [{ camping_id: 'camp-demo', creneaux: AVEC_OPTIONS, services: AVEC_OPTIONS, arrivee: AVEC_OPTIONS, avis: AVEC_OPTIONS }],
+  lieux_reservables: LIEUX,
+  reservations: RESERVATIONS,
+  services_proposes: SERVICES,
+  demandes_services: DEMANDES,
+  arrivees: ARRIVEES,
+  avis_sejour: AVIS_SEJOUR,
   signalements: SIGNALEMENTS,
   annonces: ANNONCES,
   avis_camping: [],
@@ -239,7 +276,7 @@ class Query {
       const vise = r => this._eq.every(([c, v]) => !(c in r) || r[c] === v)
       return { data: rows.find(vise) || rows[0] || null, error: null }
     }
-    return { data: rows, error: null }
+    return { data: [...rows], error: null }
   }
 }
 
@@ -310,6 +347,23 @@ const RPC = {
     return demoCleQR
   },
   commander: demoCommander,
+  creneaux_pris: ({ p_lieu }) => [
+    ...(p_lieu === 'lieu-1' ? PRISES : []).map(([jour, heure, fin]) => ({ jour, heure, fin, a_moi: false })),
+    ...RESERVATIONS.filter(r => r.lieu_id === p_lieu).map(r => ({ ...r, a_moi: true })),
+  ],
+  reserver: ({ p_lieu, p_jour, p_heure }) => {
+    const l = LIEUX.find(x => x.id === p_lieu)
+    const [h, m] = p_heure.split(':').map(Number)
+    const f = h * 60 + m + l.duree
+    RESERVATIONS.push(demoReservation(DEMO_VACANCIER, l, p_jour, `${p_heure}:00`, `${String(Math.floor(f / 60)).padStart(2, '0')}:${String(f % 60).padStart(2, '0')}:00`))
+    return { ok: true }
+  },
+  demander_service: ({ p_service, p_message }) => {
+    DEMANDES.unshift(demoDemande(SERVICES.find(s => s.id === p_service), { message: p_message || null }))
+    return { ok: true }
+  },
+  declarer_arrivee: () => ({ ok: true }),
+  donner_avis: () => ({ ok: true }),
   places_restantes: () => PRODUITS.filter(p => p.places).map(p => ({ produit_id: p.id,
     restantes: Math.max(0, p.places - COMMANDES.filter(c => c.produit_id === p.id).reduce((s, c) => s + c.quantite, 0)) })),
   mon_profil: () => (demoInscrit ? [DEMO_VACANCIER] : []),

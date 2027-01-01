@@ -8,6 +8,7 @@ import { jetons, barre } from './theme'
 import { useEtroit } from './lib/useEtroit'
 import VisiteGerant from './components/VisiteGerant'
 import { visiteGerantVue } from './lib/visiteGerant'
+import { OPTIONS, lireOptions } from '../lib/options'
 
 /**
  * Les neuf entrées n'ont pas le même rythme.
@@ -30,6 +31,9 @@ const QUOTIDIEN = [
 // Quotidien aussi, mais la barre du bas s'arrête à cinq cibles : sur téléphone,
 // l'entrée ouvre la feuille « Réglages ».
 const COMMANDES = { path: '/admin/commandes', icone: 'panier', label: 'Pain et repas' }
+
+// Seulement pour les campings dont une option est allumée (lib/options).
+const SERVICES = { path: '/admin/options', icone: 'horloge', label: 'Services' }
 
 const CONFIGURATION = [
   { path: '/admin/carte',      icone: 'carte',     label: 'Carte' },
@@ -104,6 +108,24 @@ function useSignalementsNouveaux(campingId, pathname) {
     return () => { actif = false; supabase.removeChannel(canal) }
   }, [campingId, pathname])
   return n
+}
+
+/** Les options de ce camping : en a-t-il, et combien de demandes attendent une réponse ? */
+function useServices(campingId, pathname) {
+  const [etat, setEtat] = useState({ actif: false, attente: 0 })
+  useEffect(() => {
+    if (!campingId) return
+    let actif = true
+    lireOptions(campingId).then(async ({ data }) => {
+      const { count } = data.services
+        ? await supabase.from('demandes_services').select('id', { count: 'exact', head: true })
+          .eq('camping_id', campingId).eq('statut', 'attente')
+        : {}
+      if (actif) setEtat({ actif: OPTIONS.some(o => data[o]), attente: count || 0 })
+    })
+    return () => { actif = false }
+  }, [campingId, pathname])
+  return etat
 }
 
 /** « Mercredi 18 novembre » : la date du jour, sous le nom du camping. */
@@ -193,14 +215,15 @@ function useDefilerVersAncre(hash) {
   }, [hash])
 }
 
-export default function AdminLayout({ gerant, camping, onLogout }) {
+/** « direction » : ouvert par CampConnect pour ce camping. Quitter ramène à la liste, sans déconnecter. */
+export default function AdminLayout({ gerant, camping, onLogout, direction = false }) {
   const etroit = useEtroit()
   const [reglagesOuverts, setReglagesOuverts] = useState(false)
   const { pathname, hash, state } = useLocation()
   useDefilerVersAncre(hash)
 
   // Visite guidée : au premier passage, ou relancée depuis Paramètres.
-  const [etapeVisite, setEtapeVisite] = useState(() => visiteGerantVue() ? null : 0)
+  const [etapeVisite, setEtapeVisite] = useState(() => direction || visiteGerantVue() ? null : 0)
   useEffect(() => {
     if (state?.visite) setEtapeVisite(0) // eslint-disable-line react-hooks/set-state-in-effect
   }, [state])
@@ -212,12 +235,16 @@ export default function AdminLayout({ gerant, camping, onLogout }) {
   // Se déconnecter oblige à retaper son mot de passe, sans « mot de passe
   // oublié » : un appui égaré ne doit pas suffire.
   const seDeconnecter = () => {
-    if (confirm('Se déconnecter de l’espace gérant ? Il faudra retaper votre mot de passe.')) onLogout()
+    if (direction || confirm('Se déconnecter de l’espace gérant ? Il faudra retaper votre mot de passe.')) onLogout()
   }
 
-  const dansConfiguration = [COMMANDES, ...CONFIGURATION].some(i => pathname.startsWith(i.path))
+  const quitter = direction ? 'Tous mes campings' : 'Se déconnecter'
+
+  const services = useServices(camping?.id, pathname)
+  const feuille = [COMMANDES, ...(services.actif ? [SERVICES] : []), ...CONFIGURATION]
+  const dansConfiguration = feuille.some(i => pathname.startsWith(i.path))
   const nouveaux = useSignalementsNouveaux(camping?.id, pathname)
-  const badgeDe = path => (path === '/admin/signalements' ? nouveaux : 0)
+  const badgeDe = path => ({ '/admin/signalements': nouveaux, '/admin/options': services.attente })[path] || 0
 
   return (
     // flexShrink 0 : enfant de #root (colonne flex de hauteur fixe), ce bloc
@@ -237,7 +264,7 @@ export default function AdminLayout({ gerant, camping, onLogout }) {
           overflowY: 'auto',
         }}>
           <div style={{ padding: '24px 16px 8px' }}>
-            <Marque camping={camping} sous="Espace gérant" />
+            <Marque camping={camping} sous={direction ? 'Ouvert depuis la direction' : 'Espace gérant'} />
           </div>
 
           <nav style={{ flex: 1, padding: `0 ${espace.md}px ${espace.lg}px` }}
@@ -245,6 +272,7 @@ export default function AdminLayout({ gerant, camping, onLogout }) {
             <TitreGroupe>Au quotidien</TitreGroupe>
             {QUOTIDIEN.map(item => <LienMenu key={item.path} item={item} badge={badgeDe(item.path)} />)}
             <LienMenu item={COMMANDES} />
+            {services.actif && <LienMenu item={SERVICES} badge={services.attente} />}
 
             <TitreGroupe>Configuration</TitreGroupe>
             {CONFIGURATION.map(item => <LienMenu key={item.path} item={item} />)}
@@ -259,7 +287,7 @@ export default function AdminLayout({ gerant, camping, onLogout }) {
             </Texte>
             <Bouton variante="discret" taille="sm" pleineLargeur onClick={seDeconnecter}
                     style={{ background: 'transparent', color: barre.texte, border: `1px solid ${barre.separation}` }}>
-              Se déconnecter
+              {quitter}
             </Bouton>
           </div>
         </aside>
@@ -292,7 +320,7 @@ export default function AdminLayout({ gerant, camping, onLogout }) {
             ) : (
               <Bouton variante="discret" taille="sm" onClick={seDeconnecter}
                       style={{ color: barre.texte, flexShrink: 0, minHeight: 44 }}>
-                Quitter
+                {direction ? 'Mes campings' : 'Quitter'}
               </Bouton>
             )}
           </header>
@@ -344,7 +372,10 @@ export default function AdminLayout({ gerant, camping, onLogout }) {
               fontWeight: dansConfiguration ? graisse.fort : graisse.normal,
             }}
           >
-            <Icone nom="grille" taille={22} />
+            <span style={{ position: 'relative', display: 'inline-flex' }}>
+              <Icone nom="grille" taille={22} />
+              <Pastille n={services.attente} style={{ position: 'absolute', top: -6, left: 14 }} />
+            </span>
             <span>Réglages</span>
           </button>
         </nav>
@@ -355,7 +386,7 @@ export default function AdminLayout({ gerant, camping, onLogout }) {
           <Pile espace="md">
             <Texte variante="sousTitre" as="h2">Configuration</Texte>
             <Pile espace="xs">
-              {[COMMANDES, ...CONFIGURATION].map(item => (
+              {feuille.map(item => (
                 <NavLink key={item.path} to={item.path} onClick={fermerReglages} style={({ isActive }) => ({
                   display: 'flex', alignItems: 'center', gap: espace.md,
                   padding: `14px ${espace.md}px`, minHeight: 52,
@@ -366,6 +397,7 @@ export default function AdminLayout({ gerant, camping, onLogout }) {
                 })}>
                   <Icone nom={item.icone} taille={21} style={{ color: jetons.marqueTexte }} />
                   <span style={{ flex: 1 }}>{item.label}</span>
+                  <Pastille n={badgeDe(item.path)} />
                   <Icone nom="chevron" taille={17} style={{ color: jetons.texteDoux }} />
                 </NavLink>
               ))}
@@ -374,7 +406,7 @@ export default function AdminLayout({ gerant, camping, onLogout }) {
                 déconnexion, plus rare et plus coûteuse, est rangée ici. */}
             <Bouton variante="secondaire" pleineLargeur onClick={seDeconnecter}
                     style={{ color: jetons.danger }}>
-              Se déconnecter
+              {quitter}
             </Bouton>
           </Pile>
         </Sheet>

@@ -31,6 +31,8 @@ if (!supabaseUrl || !supabaseKey) {
 // une fois, au démarrage.
 const auth = { persistSession: true, autoRefreshToken: true }
 if (getAppMode() === 'gerant') auth.storageKey = 'campconnect-auth-gerant'
+// La direction a aussi la sienne : se connecter là ne touche ni l'espace gérant ni l'app.
+if (typeof window !== 'undefined' && window.location.pathname.startsWith('/direction')) auth.storageKey = 'campconnect-auth-direction'
 
 export const supabase = createClient(supabaseUrl || 'https://placeholder.supabase.co', supabaseKey || 'placeholder', {
   auth,

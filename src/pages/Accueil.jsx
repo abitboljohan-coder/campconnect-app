@@ -9,6 +9,7 @@ import { t, useLangue } from '../i18n'
 import Meteo from '../components/Meteo'
 import AvisCamping from '../components/AvisCamping'
 import AccesCommandes from '../components/AccesCommandes'
+import AccesOptions from '../components/AccesOptions'
 import MenuModeration from '../components/MenuModeration'
 import MiniFiche from '../components/MiniFiche'
 import { chargerBlocages, estBloque } from '../lib/moderation'
@@ -130,6 +131,7 @@ export default function Accueil({ camping, vacancier, enLigne = 0 }) {
                      libelle={t('annonces.court')} onClick={() => navigate('/annonces')} />
       </Pile>
       <AccesCommandes camping={camping} />
+      <AccesOptions camping={camping} vacancier={vacancier} />
 
       {/* Campings de démo seulement. Pas dans le build simulé (mode « demo ») :
           il sert aux captures des stores et des vidéos, et n'enregistre rien. */}

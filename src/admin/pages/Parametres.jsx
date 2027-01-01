@@ -168,6 +168,8 @@ export default function Parametres({ camping, session, setCamping }) {
     <Pile espace="xl">
       <EnTete titre="Paramètres" />
 
+        {/* Depuis la direction, ces champs changeraient le compte de la direction. */}
+        {session && <>
         {/* Email */}
         <Bloc titre="Adresse email">
           <form onSubmit={updateEmail} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -202,6 +204,7 @@ export default function Parametres({ camping, session, setCamping }) {
             </button>
           </form>
         </Bloc>
+        </>}
 
         {/* Infos camping */}
         <Bloc titre="Informations du camping">

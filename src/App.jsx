@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { supabase, ensureAnonSession } from './supabase'
 import { isNative } from './native'
 import { registerPush, unregisterPush } from './push'
@@ -18,9 +18,13 @@ import Signaler from './pages/Signaler'
 import Annonces from './pages/Annonces'
 import Commandes from './pages/Commandes'
 import Layout from './components/Layout'
+import { OPTIONS } from './lib/options'
 import { t, useLangue } from './i18n'
 import { appliquerTheme } from './design'
 import { retirerSplash } from './splash'
+
+// Éteintes dans la plupart des campings : chargées seulement si on les ouvre.
+const Options = lazy(() => import('./pages/Options'))
 
 // Génère un identifiant unique et permanent pour cet appareil
 function getDeviceId() {
@@ -184,6 +188,11 @@ function App() {
             <Route path="/infos" element={<Infos camping={camping} />} />
             <Route path="/signaler" element={<Signaler camping={camping} vacancier={vacancier} />} />
             <Route path="/commandes" element={<Commandes camping={camping} vacancier={vacancier} />} />
+            {OPTIONS.map(nom => (
+              <Route key={nom} path={`/${nom}`} element={
+                <Suspense fallback={null}><Options key={nom} nom={nom} camping={camping} vacancier={vacancier} /></Suspense>
+              } />
+            ))}
             <Route path="/annonces" element={<Annonces camping={camping} vacancier={vacancier} />} />
             <Route path="/profil" element={
               <Profil camping={camping} vacancier={vacancier} onUpdate={setVacancier} onLogout={() => {
