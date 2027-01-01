@@ -5,9 +5,13 @@ import { Alerte } from '../admin/components/Bloc'
 import { barre, bouton, jetons } from '../admin/theme'
 import { Champ, Pile } from '../design'
 import { copier } from './actions'
+import ChangerMotDePasse from './ChangerMotDePasse'
+
+// Lien expiré ou déjà utilisé : Supabase le signale dans l'adresse. Lu au chargement, avant qu'elle soit nettoyée.
+const LIEN_REFUSE = /error_code=|error=/.test(window.location.hash + window.location.search)
 
 /** Email et mot de passe, puis code à 6 chiffres. La base refuse tout sans le code. */
-export default function Connexion({ session, acces, onCode }) {
+export default function Connexion({ session, acces, onCode, nouveauMdp, onMdp }) {
   return (
     <div className="cc-sombre" style={{ minHeight: '100dvh', background: barre.fond, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 16px' }}>
       <div style={{ width: '100%', maxWidth: 400, background: jetons.surface, borderRadius: 18, padding: 24, color: jetons.texte }}>
@@ -16,7 +20,7 @@ export default function Connexion({ session, acces, onCode }) {
             <img src="/logo-mark.png" alt="" width={36} height={38} style={{ objectFit: 'contain' }} />
             <h1 style={{ fontSize: 20, fontWeight: 700 }}>CampConnect · Direction</h1>
           </div>
-          {!session ? <MotDePasse /> : acces === 'code' ? <Code onCode={onCode} /> : (
+          {nouveauMdp ? <><p>Choisis ton nouveau mot de passe.</p><ChangerMotDePasse onFait={onMdp} /></> : !session ? <MotDePasse /> : acces === 'code' ? <Code onCode={onCode} /> : (
             <>
               <Alerte type="erreur">Le compte {session.user.email} n’a pas accès à la direction.</Alerte>
               <button type="button" style={bouton.secondaire} onClick={() => supabase.auth.signOut({ scope: 'local' })}>Changer de compte</button>
@@ -31,7 +35,7 @@ export default function Connexion({ session, acces, onCode }) {
 function MotDePasse() {
   const [email, setEmail] = useState('')
   const [motDePasse, setMotDePasse] = useState('')
-  const [erreur, setErreur] = useState('')
+  const [erreur, setErreur] = useState(LIEN_REFUSE ? 'Ce lien a expiré ou a déjà servi. Demandes-en un nouveau ci-dessous.' : '')
   const [info, setInfo] = useState('')
   const [envoi, setEnvoi] = useState(false)
 
@@ -48,7 +52,7 @@ function MotDePasse() {
     if (!email.trim()) { setErreur('Écris d’abord ton email.'); return }
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/direction` })
     if (error) setErreur(traduireErreur(error))
-    else setInfo('Si ce compte existe, un email vient de partir. Ouvre son lien ici, puis choisis un nouveau mot de passe.')
+    else setInfo('Si ce compte existe, un email vient de partir. Ouvre son lien sur cet appareil et choisis un nouveau mot de passe.')
   }
 
   return (
@@ -59,7 +63,7 @@ function MotDePasse() {
         {erreur && <Alerte type="erreur">{erreur}</Alerte>}
         {info && <Alerte>{info}</Alerte>}
         <button type="submit" disabled={envoi} style={bouton.principal}>{envoi ? 'Connexion…' : 'Continuer'}</button>
-        <button type="button" onClick={oublie} style={{ ...bouton.secondaire, border: 'none' }}>Mot de passe oublié ?</button>
+        <button type="button" onClick={oublie} style={{ ...bouton.secondaire, border: 'none' }}>Oublié ? Changer mon mot de passe</button>
       </Pile>
     </form>
   )
