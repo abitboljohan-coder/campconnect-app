@@ -24,6 +24,15 @@
           "value": "geolocation=(self), camera=(), microphone=(), payment=()"
         }
       ]
+    },
+    {
+      "source": "/direction(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -34,6 +43,14 @@
     {
       "source": "/video",
       "destination": "/video/index.html"
+    },
+    {
+      "source": "/direction",
+      "destination": "/direction.html"
+    },
+    {
+      "source": "/direction/(.*)",
+      "destination": "/direction.html"
     },
     {
       "source": "/(.*)",

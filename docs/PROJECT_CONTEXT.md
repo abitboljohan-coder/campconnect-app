@@ -424,3 +424,32 @@ Tables `produits` et `commandes`, écriture vacancier par `commander()` seulemen
 (`scripts/sql/2026-12-30_commandes.sql`, appliqué le 30/12/2026).
 Jours sans pain (`reglages_commandes`) et places par repas (`produits.places`,
 contrôlées sous verrou) : `scripts/sql/2026-12-30_commandes_places.sql`.
+
+## Formules et options (1/01/2027)
+
+Formules : la base (animations, groupes, carte, messages) ou la base + les commandes
+de pain et de repas. Prix à décider par Johan. La formule est un repère : ce qui
+affiche « Pain et repas » reste un produit actif.
+
+Quatre options, **éteintes partout** tant que Johan ne les allume pas pour un camping
+(table `options_camping`, `src/lib/options.js`) : réserver un créneau, demander un
+service, préparer l'arrivée, avis de fin de séjour. Le vacancier les voit sur son
+accueil, le gérant dans « Services ». Toutes les écritures des vacanciers passent par
+des fonctions de la base (`scripts/sql/2027-01-01_options.sql`). Pour les voir sans
+rien allumer : démo simulée, `/demo.html?options=1`. Pas encore construit : état des lieux.
+
+## Direction : gérer tous les campings (1/01/2027)
+
+`app.campconnect.fr/direction`, code dans `src/direction/`. Réservé aux comptes de la
+table `fondateurs`, avec mot de passe **et** code à 6 chiffres : sans le code, la base
+refuse tout (`est_fondateur()` exige `aal2`). On y crée un camping, son compte gérant,
+on règle statut, formule, options et accès, et on ouvre l'espace gérant complet de
+chaque camping (mêmes écrans, `src/admin/routes.jsx`).
+
+- Base : `scripts/sql/2027-01-01_direction.sql`. `is_gerant()` répond aussi oui à la
+  direction : une nouvelle politique qui passe par `is_gerant` la couvre d'office.
+- Comptes gérants : Edge Function `direction-comptes`. Aucun email ne part, le mot de
+  passe provisoire s'affiche une seule fois.
+- Construit seulement sur Vercel (`vite.config.js`) : absent de l'app iPhone et Android.
+- Téléphone perdu : supprimer le facteur du compte dans `auth.mfa_factors`, puis le
+  relier à la prochaine connexion.

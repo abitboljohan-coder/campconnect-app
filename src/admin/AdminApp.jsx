@@ -3,16 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { supabase } from '../supabase'
 import AdminLogin from './AdminLogin'
 import AdminLayout from './AdminLayout'
-import Overview from './pages/Overview'
-import Apparence from './pages/Apparence'
-import Animations from './pages/Animations'
-import CommandesAdmin from './pages/Commandes'
-import Carte from './pages/Carte'
-import Stats from './pages/Stats'
-import Moderation from './pages/Moderation'
-import Signalements from './pages/Signalements'
-import Parametres from './pages/Parametres'
-import InfosAdmin from './pages/Infos'
+import { routesGerant } from './routes'
 import { barre, variablesAdmin } from './theme'
 import { retirerSplash } from '../splash'
 
@@ -143,21 +134,7 @@ export default function AdminApp() {
           } />
         ) : (
           <Route element={<AdminLayout gerant={gerant} camping={camping} onLogout={logout} />}>
-            <Route path="/admin" element={<Navigate to="/admin/overview" replace />} />
-            <Route path="/admin/overview" element={<Overview camping={camping} />} />
-            <Route path="/admin/apparence" element={
-              <Apparence camping={camping} setCamping={setCamping} />
-            } />
-            <Route path="/admin/animations" element={<Animations camping={camping} />} />
-            <Route path="/admin/commandes" element={<CommandesAdmin camping={camping} />} />
-            <Route path="/admin/carte" element={<Carte camping={camping} setCamping={setCamping} />} />
-            <Route path="/admin/infos" element={<InfosAdmin camping={camping} setCamping={setCamping} />} />
-            <Route path="/admin/stats" element={<Stats camping={camping} />} />
-            <Route path="/admin/signalements" element={<Signalements camping={camping} />} />
-            <Route path="/admin/moderation" element={<Moderation camping={camping} />} />
-            <Route path="/admin/parametres" element={
-              <Parametres camping={camping} session={session} setCamping={setCamping} />
-            } />
+            {routesGerant({ camping, setCamping, session })}
             <Route path="*" element={<Navigate to="/admin/overview" replace />} />
           </Route>
         )}

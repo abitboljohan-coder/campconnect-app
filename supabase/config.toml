@@ -5,3 +5,6 @@ project_id = "campconnect"
 #   (header x-webhook-secret == PUSH_WEBHOOK_SECRET).
 [functions.send-push]
 verify_jwt = false
+
+[functions.direction-comptes]
+verify_jwt = true

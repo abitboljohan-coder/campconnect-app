@@ -23,6 +23,9 @@ import CarteAdmin from '../admin/pages/Carte'
 import Annonces from '../pages/Annonces'
 import Commandes from '../pages/Commandes'
 import CommandesAdmin from '../admin/pages/Commandes'
+import Options from '../pages/Options'
+import OptionsAdmin from '../admin/pages/Options'
+import { OPTIONS } from '../lib/options'
 import Signaler from '../pages/Signaler'
 import AdminLogin from '../admin/AdminLogin'
 import Onboarding from '../pages/Onboarding'
@@ -59,6 +62,7 @@ const routeFor = { minifiche: '/chat/g1', accueil: '/', groupes: '/groupes', map
   'admin-animations': '/admin/animations', 'admin-signalements': '/admin/signalements',
   'admin-moderation': '/admin/moderation', 'admin-parametres': '/admin/parametres', 'admin-stats': '/admin/stats',
   'admin-apparence': '/admin/apparence', 'admin-infos': '/admin/infos', 'admin-carte': '/admin/carte',
+  'admin-options': '/admin/options', ...Object.fromEntries(OPTIONS.map(o => [o, `/${o}`])),
   commandes: '/commandes', 'admin-commandes': '/admin/commandes', annonces: '/annonces', signaler: '/signaler', 'admin-login': '/admin-login' }
 const entry = routeFor[s] || '/'
 
@@ -72,6 +76,7 @@ function DemoApp() {
         <Route path="/agenda" element={<Agenda camping={c} vacancier={v} />} />
         <Route path="/infos" element={<Infos camping={c} />} />
         <Route path="/commandes" element={<Commandes camping={c} vacancier={v} />} />
+        {OPTIONS.map(o => <Route key={o} path={`/${o}`} element={<Options key={o} nom={o} camping={c} vacancier={v} />} />)}
         <Route path="/annonces" element={<Annonces camping={c} vacancier={v} />} />
         <Route path="/signaler" element={<Signaler camping={c} vacancier={v} />} />
         <Route path="/profil" element={<Profil camping={c} vacancier={v} onLogout={() => {}} />} />
@@ -89,6 +94,7 @@ function DemoApp() {
         <Route path="/admin/apparence" element={<Apparence camping={c} setCamping={() => {}} />} />
         <Route path="/admin/infos" element={<InfosAdmin camping={c} setCamping={() => {}} />} />
         <Route path="/admin/commandes" element={<CommandesAdmin camping={c} />} />
+        <Route path="/admin/options" element={<OptionsAdmin camping={c} />} />
         <Route path="/admin/carte" element={<CarteAdmin camping={c} setCamping={() => {}} />} />
       </Route>
     </Routes>

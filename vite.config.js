@@ -34,8 +34,19 @@ function mockSupabasePlugin() {
   }
 }
 
+// Le site de la direction ne se construit que pour le web (Vercel) : il n'a rien
+// à faire dans l'app iPhone et Android. En local : DIRECTION=1 npx vite build.
+const AVEC_DIRECTION = !!(process.env.VERCEL || process.env.VERCEL_GIT_COMMIT_REF || process.env.DIRECTION)
+
 export default defineConfig(({ mode }) => ({
   plugins: [react(), ...(mode === 'demo' ? [mockSupabasePlugin()] : [])],
+  build: {
+    rollupOptions: {
+      input: AVEC_DIRECTION
+        ? { index: path.resolve(__dirname, 'index.html'), direction: path.resolve(__dirname, 'direction.html') }
+        : path.resolve(__dirname, 'index.html'),
+    },
+  },
   // Les tests portent sur la logique métier — modération, lisibilité de la
   // carte — qui touche au stockage du navigateur. jsdom fournit localStorage
   // sans qu'il faille le simuler à la main dans chaque fichier.
