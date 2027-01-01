@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../supabase'
 import { toast } from '../toast'
@@ -18,19 +18,20 @@ import Comptes from './pages/Comptes'
 import Demandes from './pages/Demandes'
 import Moi from './pages/Moi'
 
+const CLE_RECUPERATION = 'direction-nouveau-mdp'   // arrivé par le lien « mot de passe oublié »
 const CLE_OUVERT = 'direction-camping'   // camping ouvert en gérant, gardé au rechargement
 
 export default function Direction() {
   // undefined : on ne sait pas encore ; null : personne.
   const [session, setSession] = useState(undefined)
   const [acces, setAcces] = useState(null)   // 'oui' | 'code' | 'non'
-  const naviguer = useNavigate()
-  const recuperation = useRef(false)   // arrivé par le lien « mot de passe oublié »
+  // Gardé au rechargement : sur iPhone, on sort de la page pour aller chercher le code.
+  const [recuperation, setRecuperation] = useState(() => sessionStorage.getItem(CLE_RECUPERATION) === '1')
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
     const { data: { subscription } } = supabase.auth.onAuthStateChange((evenement, s) => {
-      if (evenement === 'PASSWORD_RECOVERY') recuperation.current = true
+      if (evenement === 'PASSWORD_RECOVERY') { sessionStorage.setItem(CLE_RECUPERATION, '1'); setRecuperation(true) }
       setSession(s)
       if (!s) setAcces(null)
     })
@@ -41,14 +42,20 @@ export default function Direction() {
     const { data, error } = await supabase.rpc('direction_acces')
     if (error) { toast(traduireErreur(error, 'Connexion impossible. Réessaie.'), 'erreur'); setAcces('panne'); return }
     setAcces(data)
-    if (data === 'oui' && recuperation.current) { recuperation.current = false; naviguer('/moi') }
-  }, [naviguer])
+  }, [])
   const uid = session?.user?.id
   useEffect(() => { if (uid) verifier() }, [uid, verifier]) // eslint-disable-line react-hooks/set-state-in-effect
 
   if (session === undefined || (session && !acces)) return <Ecran>Chargement…</Ecran>
   if (acces === 'panne') return <ErreurReseau onReessayer={verifier} />
-  if (acces !== 'oui') return <Connexion session={session} acces={acces} onCode={verifier} />
+  // Sans téléphone relié, le mot de passe se change tout de suite. Avec, la base
+  // exige d'abord le code : un email volé ne suffit donc pas à entrer.
+  const relie = session?.user?.factors?.some(f => f.status === 'verified')
+  const nouveauMdp = !!session && recuperation && acces !== 'non' && (acces === 'oui' || !relie)
+  if (acces !== 'oui' || nouveauMdp) {
+    return <Connexion session={session} acces={acces} onCode={verifier} nouveauMdp={nouveauMdp}
+                      onMdp={() => { sessionStorage.removeItem(CLE_RECUPERATION); setRecuperation(false) }} />
+  }
   return <Espace session={session} />
 }
 
