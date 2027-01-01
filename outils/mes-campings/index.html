@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes campings</title>
+<meta name="claude:search" content="Tableau de bord d'administration pour gérer plusieurs campings depuis un seul écran : liste avec alertes, chiffres, statut, formule, produits à commander, nom et couleurs. Une fiche par camping, comme un petit CRM relié à la base de données. Fond clair, encre sombre et repères saumon.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#15171a);--carte:light-dark(#fff,#1f2226);--ink:light-dark(#17191c,#f1f1ee);--doux:light-dark(#5b5f65,#a9adb3);--trait:light-dark(#dcdcd6,#34383d);--accent:#fa8072;--voile:light-dark(#fdece8,#43251f);--alerte:light-dark(#a8402b,#ffa698);--ok:light-dark(#1d6b3c,#7fd6a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:#17191c;color:#f4f4f1;padding:24px max(4vw,16px) 0}
+header,main{padding-inline:max(4vw,16px,calc(50vw - 620px))!important}
+.haut{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+h1{font-size:34px;line-height:1.05;margin:0}
+#etat{margin:6px 0 0;color:#c9cbc8}
+nav{display:flex;gap:4px;margin-top:20px}
+nav button{background:none;border:0;border-bottom:4px solid transparent;border-radius:0;color:#c9cbc8;padding:0 14px}
+nav button[aria-selected=true]{color:#fff;border-color:var(--accent)}
+main{padding:20px max(4vw,16px) 64px}
+h2{font-size:26px;line-height:1.1;margin:0}h3{font-size:18px;margin:0 0 12px}
+p{margin:0 0 12px;max-width:68ch}
+button,input,select,textarea{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--trait);background:var(--carte);padding:8px 12px}
+button{cursor:pointer;font-weight:700}button.fort{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+header button.maj{background:#2b2e33;border-color:#464a50;color:#fff}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select,textarea{width:100%}textarea{min-height:84px;resize:vertical}
+input[type=color]{padding:4px}input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:none;accent-color:#a8402b}
+label{display:block;font-size:14px;color:var(--doux)}label>*{margin-top:4px;color:var(--ink);font-size:16px}
+#deux{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+#liste{display:grid;gap:8px;align-content:start}
+.ligne{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;font-weight:400;padding:12px;width:100%}
+.ligne i{align-self:stretch;border-radius:4px}.ligne b{display:block}.ligne small{font-size:14px;color:var(--doux)}
+.ligne[aria-current=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pastille{background:var(--voile);color:var(--alerte);font-weight:700;border-radius:99px;min-width:28px;padding:2px 9px;text-align:center}
+.bien{color:var(--ok);font-weight:700}
+#fiche{display:grid;gap:16px;align-content:start}
+section{background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:18px}
+.alertes{background:var(--voile);border-color:transparent}.alertes ul{margin:0;padding-left:20px}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;margin:0}
+.chiffres dt{font-size:14px;color:var(--doux)}.chiffres dd{margin:0;font-size:28px;font-weight:700;line-height:1.2}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;margin-bottom:12px}
+.produit{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--trait)}
+.produit small{display:block;color:var(--doux);font-size:14px}
+.case{display:flex;gap:10px;align-items:center;font-size:16px;color:var(--ink);min-height:44px}.case>*{margin:0}
+.liens{display:flex;flex-wrap:wrap;gap:10px 20px}a{color:inherit;text-underline-offset:3px}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.options ul{margin:0;padding-left:20px}.options li{margin-bottom:8px}.options .tete{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+#msg{position:fixed;inset-inline:16px;bottom:16px;max-width:560px;margin:auto;background:#17191c;color:#fff;border-radius:12px;padding:14px 16px;border:1px solid #464a50}
+[hidden]{display:none!important}
+@media(min-width:900px){#deux{grid-template-columns:minmax(300px,380px) minmax(0,1fr)}#retour{display:none}}
+@media(max-width:899px){.ouvert #liste{display:none}#deux:not(.ouvert) #fiche{display:none}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="haut"><div><h1>Mes campings</h1><p id="etat" role="status">Connexion à la base…</p></div>
+<button class="maj" id="actualiser">Actualiser</button></div>
+<nav role="tablist"><button role="tab" id="t-campings" aria-selected="true">Campings</button><button role="tab" id="t-options" aria-selected="false">Formules et idées</button></nav>
+</div></header>
+<main>
+<div id="v-campings"><div id="deux"><div id="liste"></div><div id="fiche"></div></div></div>
+<div id="v-options" hidden>
+<div class="options">
+<section><div class="tete"><h3>La base</h3><span class="bien">Dans l'app</span></div><ul><li>Animations et inscriptions</li><li>Groupes entre vacanciers et messagerie</li><li>Carte du camping</li><li>Message du gérant à tous les téléphones</li><li>Signalement d'un problème</li><li>Infos pratiques, annonces, météo, QR code</li></ul></section>
+<section><div class="tete"><h3>Base + commandes</h3><span class="bien">Dans l'app</span></div><p>Demandé par un premier gérant.</p><ul><li>Pain et viennoiseries, avec le total à préparer</li><li>Repas avec nombre de places</li><li>Total par famille, encaissé à l'accueil</li></ul></section>
+<section><div class="tete"><h3>Réserver un créneau</h3><span>Idée n° 1</span></div><p>Terrain de tennis, barbecue, salle, sauna ou machine à laver : le vacancier choisit son heure. Fini le cahier à l'accueil.</p></section>
+<section><div class="tete"><h3>Demander un service</h3><span>Idée n° 2</span></div><p>Partir plus tard, une bouteille de gaz, un lit bébé. Le gérant reçoit la demande et répond oui ou non. C'est de l'argent en plus pour lui.</p></section>
+<section><div class="tete"><h3>Préparer l'arrivée</h3><span>Idée n° 3</span></div><p>Un lien envoyé avant le séjour : heure d'arrivée, infos utiles, plan, et pain du premier matin déjà commandé.</p></section>
+<section><div class="tete"><h3>Avis de fin de séjour</h3><span>Idée n° 4</span></div><p>Une question la veille du départ. Le gérant apprend ce qui ne va pas avant que ce soit écrit sur internet.</p></section>
+<section><div class="tete"><h3>État des lieux</h3><span>Plus tard</span></div><p>Le faire sur son téléphone, avec photos. Utile pour les mobil-homes, mais long à construire.</p></section>
+</div>
+<p style="margin-top:16px">Les prix des options restent à décider. N'en construire une que si un gérant la demande.</p>
+</div>
+</main>
+<div id="msg" role="alert" hidden></div>
+<script>
+{
+const PROJET='tswpintevokeasteyjno', APP='https://app.campconnect.fr'
+const STATUTS={demo:'Démo',apercu:'Aperçu pour un prospect',essai:'En essai',client:'Client',arrete:'Arrêté'}
+const FORMULES={base:'La base',commandes:'Base + commandes'}
+const $=i=>document.getElementById(i)
+// Tout passe par textContent : rien de ce qui vient de la base n'est lu comme du HTML.
+function h(tag,props,...enfants){const e=document.createElement(tag)
+ for(const[k,v]of Object.entries(props||{})){if(v==null)continue;if(k in e&&k!=='list')e[k]=v;else e.setAttribute(k,v)}
+ for(const c of enfants.flat())if(c!=null&&c!==false)e.append(c)
+ return e}
+const champ=(nom,el)=>h('label',null,nom,el)
+const choix=(id,liste,v)=>h('select',{id},Object.entries(liste).map(([k,t])=>h('option',{value:k,selected:k===v},t)))
+
+// ---- base de données
+const q=s=>"'"+String(s).replace(/\0/g,'').replace(/'/g,"''")+"'"
+const uuid=s=>{if(!/^[0-9a-f-]{36}$/i.test(s))throw Error('Identifiant invalide');return q(s)+'::uuid'}
+const LIRE=`select coalesce(json_agg(x order by x.nom),'[]'::json) d from (select c.id,c.nom,c.slug,c.couleur_principale c1,c.couleur_secondaire c2,
+coalesce(s.statut,'apercu') statut,coalesce(s.formule,'base') formule,coalesce(s.note,'') note,
+exists(select 1 from demo_prospects d where d.camping_id=c.id) auto,exists(select 1 from demo_ancre d where d.camping_id=c.id) auto_nuit,
+(select json_agg(g.email) from gerants g where g.camping_id=c.id) gerants,
+(select count(*) from vacanciers v where v.camping_id=c.id and v.user_id is not null) vrais,
+(select count(*) from vacanciers v where v.camping_id=c.id and v.user_id is null) faux,
+(select max(v.created_at) from vacanciers v where v.camping_id=c.id and v.user_id is not null) dernier,
+(select count(*) from push_tokens p where p.camping_id=c.id) tel,
+(select json_agg(json_build_object('heure',g.heure,'cree',g.created_at)) from groupes g where g.camping_id=c.id and g.actif) groupes,
+(select count(*) from animations a where a.camping_id=c.id and a.publiee is not false and coalesce(a.fin,a.debut)>now()) anims,
+(select count(*) from signalements g where g.camping_id=c.id and g.statut<>'resolu') signal,
+case when jsonb_typeof(c.infos)='array' then jsonb_array_length(c.infos) else 0 end infos,
+(select coalesce(sum(o.quantite),0) from commandes o where o.camping_id=c.id and o.jour>(now() at time zone 'Europe/Paris')::date) cmd,
+(select json_agg(json_build_object('id',p.id,'type',p.type,'nom',p.nom,'prix',p.prix_centimes,'jour',p.jour,'limite',p.heure_limite,'actif',p.actif) order by p.type,p.nom) from produits p where p.camping_id=c.id) produits
+from campings c left join suivi_campings s on s.camping_id=c.id) x`
+let mcp
+async function sql(query){
+ const r=await mcp.callTool('Supabase','execute_sql',{project_id:PROJET,query})
+ let p=r.payload??r.content?.find(c=>c.type==='text')?.text
+ if(typeof p==='string')try{p=JSON.parse(p)}catch{}
+ if(p?.error)throw Error(p.error.message||'Erreur de la base')
+ const t=typeof p==='string'?p:p?.result
+ if(Array.isArray(t))return t
+ const m=/<untrusted-data-[^>]+>\n([\s\S]*)\n<\/untrusted-data-/.exec(t||'')
+ if(!m)throw Error('Réponse de la base illisible')
+ return JSON.parse(m[1])
+}
+
+// ---- règles
+const H=36e5
+function groupeVisible(g,n=Date.now()){const a=g.heure?Date.parse(g.heure):NaN;if(!isNaN(a))return a+3*H>n;const c=Date.parse(g.cree);return isNaN(c)||c+24*H>n}
+const visibles=c=>(c.groupes||[]).filter(g=>groupeVisible(g)).length
+const demain=()=>{const d=new Date();d.setDate(d.getDate()+1);return d.toLocaleDateString('sv-SE')}
+const enVente=c=>(c.produits||[]).filter(p=>p.actif&&(p.type==='pain'||p.jour>=demain()))
+const pluriel=(n,un,des)=>n+' '+(n>1?des:un)
+function alertes(c){const a=[],reel=c.statut==='client'||c.statut==='essai'
+ if(c.statut==='arrete')return a
+ if(c.signal)a.push(pluriel(c.signal,'signalement à traiter','signalements à traiter')+' dans l\'espace gérant')
+ if(!reel&&c.faux&&!visibles(c))a.push('Aucun groupe visible : l\'écran d\'accueil paraît vide')
+ if(!c.anims)a.push('Aucune animation à venir')
+ if(!c.infos)a.push('Aucune info pratique')
+ if(c.formule==='commandes'&&!enVente(c).length)a.push('Formule avec commandes, mais aucun produit visible')
+ if(c.formule==='base'&&enVente(c).length)a.push('Des produits sont en vente alors que la formule est « La base »')
+ if(reel&&c.faux)a.push(pluriel(c.faux,'faux vacancier','faux vacanciers')+' à retirer avant l\'arrivée des vrais (demande à Claude)')
+ if(reel&&c.auto)a.push('La démo automatique est encore active et déplace les animations')
+ return a}
+const prix=c=>(c/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'})
+function lirePrix(t){const s=t.replace(/[\s€]/g,'').replace(',','.');if(!/^\d{1,4}(\.\d{1,2})?$/.test(s))return null;const c=Math.round(s*100);return c<=100000?c:null}
+
+// ---- écran
+let data=[],choisi=null,minuteur
+function dire(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(minuteur);minuteur=setTimeout(()=>$('msg').hidden=true,6000)}
+function lister(){
+ $('liste').replaceChildren(...data.map(c=>{const n=alertes(c).length
+  return h('button',{className:'ligne','aria-current':String(c.id===choisi),onclick:()=>ouvrir(c)},
+   h('i',{style:'background:'+(/^#[0-9a-f]{6}$/i.test(c.c1)?c.c1:'#888')}),
+   h('span',null,h('b',null,c.nom),h('small',null,STATUTS[c.statut]+' · '+FORMULES[c.formule])),
+   n?h('span',{className:'pastille',title:'Points à vérifier','aria-label':pluriel(n,'point à vérifier','points à vérifier')},String(n)):h('span',{className:'bien'},'OK'))}))}
+function ouvrir(c){choisi=c.id;location.hash=c.slug;lister();fiche();scrollTo(0,0)}
+// Un enregistrement relit la base : ce qui est tapé dans les autres blocs est gardé.
+let depart={},enregistre=null
+const saisies=()=>[...$('fiche').querySelectorAll('input[id]:not([type=checkbox]),select,textarea')]
+async function ecrire(bouton,requete,ok){
+ bouton.disabled=true;enregistre=bouton.closest('section')
+ try{const r=await sql(requete());if(!r.length)throw Error('Rien n\'a été modifié');await charger();dire(ok)}
+ catch(e){enregistre=null;bouton.disabled=false;dire('Pas enregistré : '+(e.message||e))}}
+function fiche(){
+ const c=data.find(x=>x.id===choisi);$('deux').className=c?'ouvert':''
+ const gardes=depart.id===choisi?saisies().filter(e=>!enregistre?.contains(e)&&e.value!==depart[e.id]).map(e=>[e.id,e.value]):[]
+ enregistre=null
+ if(!c){$('fiche').replaceChildren();return}
+ const a=alertes(c),id=uuid(c.id),reel=c.dernier?new Date(c.dernier).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'jamais'
+ const note=h('textarea',{id:'note',maxLength:2000,value:c.note}),st=choix('statut',STATUTS,c.statut),fo=choix('formule',FORMULES,c.formule)
+ const nom=h('input',{id:'nom',value:c.nom,maxLength:80}),hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:d
+ const c1=h('input',{id:'c1',type:'color',value:hex(c.c1,'#00803c')}),c2=h('input',{id:'c2',type:'color',value:hex(c.c2,hex(c.c1,'#00803c'))})
+ const pn=h('input',{id:'pn',maxLength:60,placeholder:'Baguette'}),pp=h('input',{id:'pp',inputMode:'decimal',placeholder:'1,20'}),
+  pl=h('input',{id:'pl',type:'time',value:'20:00'}),pj=h('input',{id:'pj',type:'date',min:demain()}),pt=choix('pt',{pain:'Pain, viennoiserie',repas:'Repas'},'pain')
+ const cj=champ('Jour du repas',pj);cj.hidden=true;pt.onchange=()=>cj.hidden=pt.value!=='repas'
+ $('fiche').replaceChildren(...[
+  h('button',{id:'retour',onclick:()=>{choisi=null;history.replaceState(null,'',' ');lister();fiche()}},'← Tous les campings'),
+  h('h2',null,c.nom),
+  a.length?h('section',{className:'alertes'},h('h3',null,'À vérifier'),h('ul',null,a.map(t=>h('li',null,t)))):null,
+  h('section',null,h('dl',{className:'chiffres'},[['Vrais vacanciers',c.vrais],['Téléphones joignables',c.tel],['Groupes visibles',visibles(c)],['Animations à venir',c.anims],['Produits commandés',c.cmd]].map(([t,n])=>h('div',null,h('dt',null,t),h('dd',null,String(n))))),
+   h('p',{style:'margin:14px 0 0'},'Dernier vrai inscrit : '+reel+'. Faux vacanciers de démo : '+c.faux+'.')),
+  h('section',null,h('h3',null,'Suivi'),h('div',{className:'grille'},champ('Statut',st),champ('Formule',fo)),champ('Note, pour toi seul',note),
+   h('button',{className:'fort',style:'margin-top:12px',onclick:e=>ecrire(e.target,()=>`insert into suivi_campings(camping_id,statut,formule,note,maj) values (${id},${q(st.value)},${q(fo.value)},${q(note.value)},now()) on conflict (camping_id) do update set statut=excluded.statut,formule=excluded.formule,note=excluded.note,maj=now() returning camping_id`,'Suivi enregistré')},'Enregistrer le suivi')),
+  h('section',null,h('h3',null,'Pain et repas'),
+   h('p',null,enVente(c).length?'Le bouton « Pain et repas » est visible par les vacanciers.':'Rien en vente : le bouton est caché aux vacanciers.'),
+   (c.produits||[]).map(p=>{const px=h('input',{id:'px-'+p.id,inputMode:'decimal','aria-label':'Prix de '+p.nom,value:(p.prix/100).toFixed(2).replace('.',',')}),
+    ac=h('input',{type:'checkbox',checked:p.actif,id:'ac-'+p.id})
+    const ou=`where id=${uuid(p.id)} and camping_id=${id} returning id`
+    px.onchange=()=>{const v=lirePrix(px.value);if(v==null)return dire('Prix incompris. Exemple : 1,20');ecrire(px,()=>`update produits set prix_centimes=${v} ${ou}`,p.nom+' : '+prix(v))}
+    ac.onchange=()=>ecrire(ac,()=>`update produits set actif=${ac.checked} ${ou}`,ac.checked?p.nom+' est en vente':p.nom+' est caché')
+    return h('div',{className:'produit'},h('div',null,h('b',null,p.nom),h('small',null,(p.type==='repas'?'Repas du '+p.jour.split('-').reverse().join('/')+', ':'')+'avant '+p.limite.slice(0,5)+' la veille')),px,h('label',{className:'case'},ac,'En vente'))}),
+   h('div',{className:'grille',style:'margin-top:14px'},champ('Nouveau produit',pn),champ('Prix en euros',pp),champ('Sorte',pt),champ('Limite, la veille',pl),cj),
+   h('button',{onclick:e=>{const v=lirePrix(pp.value);if(!pn.value.trim())return dire('Il manque le nom du produit');if(v==null)return dire('Prix incompris. Exemple : 1,20');if(!/^\d\d:\d\d$/.test(pl.value))return dire('Il manque l\'heure limite')
+     if(pt.value==='repas'&&!pj.value)return dire('Il manque le jour du repas')
+     ecrire(e.target,()=>`insert into produits(camping_id,type,nom,prix_centimes,heure_limite,jour) values (${id},${q(pt.value)},${q(pn.value.trim())},${v},${q(pl.value)}::time,${pt.value==='repas'?q(pj.value)+'::date':'null'}) returning id`,pn.value.trim()+' est en vente')}},'Ajouter le produit')),
+  h('section',null,h('h3',null,'Nom et couleurs'),h('div',{className:'grille'},champ('Nom affiché',nom),champ('Couleur principale',c1),champ('Couleur secondaire',c2)),
+   h('button',{onclick:e=>{if(!nom.value.trim())return dire('Il manque le nom');ecrire(e.target,()=>`update campings set nom=${q(nom.value.trim())}${c1.value!==hex(c.c1,'')?',couleur_principale='+q(c1.value):''}${c2.value!==hex(c.c2,hex(c.c1,'#00803c'))?',couleur_secondaire='+q(c2.value):''} where id=${id} returning id`,'Nom et couleurs enregistrés')}},'Enregistrer')),
+  h('section',null,h('h3',null,'Démo'),c.auto_nuit?h('p',null,'Cette démo se met à jour toute seule chaque nuit.'):[
+   h('label',{className:'case'},h('input',{type:'checkbox',id:'auto',checked:c.auto,onchange:e=>ecrire(e.target,()=>c.auto?`delete from demo_prospects where camping_id=${id} returning camping_id`:`insert into demo_prospects(camping_id) values (${id}) returning camping_id`,c.auto?'Démo automatique arrêtée':'Démo automatique active, effet dans l\'heure')}),'Garder les faux groupes et les animations à jour'),
+   h('p',{style:'margin:0'},'À arrêter dès qu\'un vrai camping commence.')]),
+  h('section',null,h('h3',null,'Ouvrir'),h('div',{className:'liens'},h('a',{href:APP+'/?camping='+encodeURIComponent(c.slug),target:'_blank',rel:'noopener'},'App côté vacancier'),h('a',{href:APP+'/admin',target:'_blank',rel:'noopener'},'Espace gérant')),
+   h('p',{style:'margin:12px 0 0'},'Compte gérant : '+((c.gerants||[]).join(', ')||'aucun')+'. Animations, carte, infos, QR code et message à tous se règlent dans l\'espace gérant.'))].filter(Boolean))
+ depart={id:c.id};for(const e of saisies())depart[e.id]=e.value
+ for(const[i,v]of gardes)if($(i)){$(i).value=v;if(i==='pt')$(i).onchange()}
+}
+async function charger(){
+ const r=await sql(LIRE);data=r[0].d
+ const n=data.filter(c=>alertes(c).length).length,cl=data.filter(c=>c.statut==='client').length
+ $('etat').textContent=pluriel(data.length,'camping','campings')+', '+pluriel(cl,'client','clients')+', '+(n?n+' à vérifier':'tout va bien')+'. Lu à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
+ lister();fiche()}
+async function actualiser(){const b=$('actualiser');b.disabled=true
+ try{await charger()}catch(e){$('etat').textContent='La base ne répond pas : '+(e.message||e)}
+ b.disabled=false}
+function onglet(o){for(const k of['campings','options']){$('v-'+k).hidden=k!==o;$('t-'+k).setAttribute('aria-selected',k===o)}}
+$('t-campings').onclick=()=>onglet('campings');$('t-options').onclick=()=>onglet('options')
+$('actualiser').onclick=()=>mcp&&actualiser()
+;(async()=>{
+ mcp=window.claude?.use?await window.claude.use('mcp'):null
+ if(!mcp){$('etat').textContent='Ouvre cette page dans Claude, connecté à ton compte, avec Supabase branché.';return}
+ await actualiser()
+ const s=decodeURIComponent(location.hash.slice(1)),c=data.find(x=>x.slug===s)||(innerWidth>=900?data.find(x=>alertes(x).length)||data[0]:null)
+ if(c){choisi=c.id;lister();fiche()}
+})()
+}
+</script>
+</body>
+</html>

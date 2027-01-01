@@ -424,3 +424,17 @@ Tables `produits` et `commandes`, écriture vacancier par `commander()` seulemen
 (`scripts/sql/2026-12-30_commandes.sql`, appliqué le 30/12/2026).
 Jours sans pain (`reglages_commandes`) et places par repas (`produits.places`,
 contrôlées sous verrou) : `scripts/sql/2026-12-30_commandes_places.sql`.
+
+## Formules et options (idée de Johan, 1/01/2027, à terme)
+
+Plusieurs formules selon ce que le camping veut : la base (animations, groupes,
+carte, messages) ou la base + les commandes de pain et de repas. Prix à décider
+par Johan. Idées d'options, à construire seulement si un gérant le demande :
+réserver un créneau (tennis, salle, machine à laver), demander un service
+(départ tardif, gaz, lit bébé), préparer l'arrivée, avis de fin de séjour,
+état des lieux.
+
+Tableau de bord du fondateur : `outils/mes-campings/index.html`, page privée qui
+lit et modifie la base par le connecteur Supabase de Johan (jamais de clé dans la
+page). Statut, formule et note : table `suivi_campings`, inaccessible depuis l'app.
+La formule est un repère : ce qui affiche « Pain et repas » reste un produit actif.
