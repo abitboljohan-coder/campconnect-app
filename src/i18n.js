@@ -136,6 +136,7 @@ const STRINGS = {
   'cmd.total': { fr: 'Total', en: 'Total', es: 'Total', nl: 'Totaal' },
   'cmd.voir': { fr: 'Voir', en: 'View', es: 'Ver', nl: 'Bekijken' },
   'cmd.confirmee': { fr: 'Commande confirmée', en: 'Order confirmed', es: 'Pedido confirmado', nl: 'Bestelling bevestigd' },
+  'cmd.confirmee_quand': { fr: 'Commandé pour {quand}', en: 'Ordered for {quand}', es: 'Pedido para {quand}', nl: 'Besteld voor {quand}' },
   'cmd.pour_quand': { fr: 'Pour quel jour ?', en: 'For which day?', es: '¿Para qué día?', nl: 'Voor welke dag?' },
   'cmd.limite': { fr: 'À commander avant {heure} la veille', en: 'Order before {heure} the day before', es: 'Pide antes de las {heure} del día anterior', nl: 'Bestel vóór {heure} de dag ervoor' },
   'cmd.recap': { fr: 'Voir ma commande', en: 'Review my order', es: 'Ver mi pedido', nl: 'Mijn bestelling bekijken' },

@@ -8,6 +8,7 @@ import {
 import { reussite, toucher } from '../haptique'
 import ErreurReseau from '../components/ErreurReseau'
 import Sheet from '../components/Sheet'
+import Emoji from '../components/Emoji'
 import { Bouton, Carte, Icone, Pile, Texte, Vide, couleur, espace, graisse, ombre, rayon } from '../design'
 
 // Teintes chaudes, les mêmes pour tous les campings : elles disent « à manger »
@@ -167,21 +168,24 @@ export default function Commandes({ camping, vacancier }) {
       {enregistrees.length > 0 && (
         <Carte padding={espace.lg} style={{ borderRadius: rayon.xl }}>
           <Texte variante="section" as="h2">{t('cmd.mes')}</Texte>
-          {enregistrees.map(c => {
-            const produit = produits.find(p => p.id === c.produit_id)
-            const modifiable = produit && estOuvert(produit, c.jour, maintenant)
+          <span style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 2, color: couleur.succes, fontSize: 14, fontWeight: graisse.titre }}>
+            <Icone nom="coche" taille={16} epaisseur={2.6} />{t('cmd.confirmee')}
+          </span>
+          {[...new Set(enregistrees.map(c => c.jour))].map(j => {
+            const duJour = enregistrees.filter(c => c.jour === j)
+            const aModifier = duJour.find(c => produits.some(p => p.id === c.produit_id && estOuvert(p, j, maintenant)))
             return (
-              <div key={c.id} style={{ padding: '12px 0', borderBottom: `1px solid ${couleur.bordure}` }}>
-                <Ligne ligne={{ ...c, type: produit?.type }} lang={lang} />
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: espace.sm, paddingLeft: 56, minHeight: modifiable ? 44 : 24 }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: couleur.succes, fontSize: 13, fontWeight: graisse.titre }}>
-                    <Icone nom="coche" taille={16} epaisseur={2.6} />{t('cmd.confirmee')}
-                  </span>
-                  {modifiable && (
-                    <Bouton variante="discret" aria-label={`${t('cmd.modifier')} : ${c.nom}`} onClick={() => modifier(c)}
+              <div key={j} style={{ padding: '10px 0 14px', borderBottom: `1px solid ${couleur.bordure}` }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: espace.sm, minHeight: 44 }}>
+                  <Texte as="h3" style={{ fontSize: 15, fontWeight: graisse.titre }}>{libelleJour(j, lang)}</Texte>
+                  {aModifier && (
+                    <Bouton variante="discret" aria-label={`${t('cmd.modifier')} : ${libelleJour(j, lang)}`} onClick={() => modifier(aModifier)}
                             style={{ padding: '0 4px', color: couleur.texteMoyen, textDecoration: 'underline', flexShrink: 0 }}>{t('cmd.modifier')}</Bouton>
                   )}
                 </div>
+                <Pile espace="sm">
+                  {duJour.map(c => <Ligne key={c.id} sansJour lang={lang} ligne={{ ...c, type: produits.find(p => p.id === c.produit_id)?.type }} />)}
+                </Pile>
               </div>
             )
           })}
@@ -273,8 +277,8 @@ function Vignette({ produit, quantite, maximum, ouvert, payee, lang, onChange, a
       background: couleur.surface, borderRadius: rayon.xl, overflow: 'hidden', display: 'flex', flexDirection: 'column',
       boxShadow: choisi ? `0 0 0 3px var(--cc-accent), ${ombre.levee}` : ombre.levee, transition: 'box-shadow 0.15s',
     }}>
-      <div aria-hidden="true" style={{ height: 112, background: MIEL, display: 'grid', placeItems: 'center', fontSize: 62, lineHeight: 1, opacity: ouvert ? 1 : 0.5 }}>
-        {imageProduit(produit)}
+      <div style={{ height: 112, background: MIEL, display: 'grid', placeItems: 'center' }}>
+        <Emoji e={imageProduit(produit)} taille={62} style={{ opacity: ouvert ? 1 : 0.5 }} />
       </div>
       <div style={{ padding: espace.md, display: 'flex', flexDirection: 'column', gap: 2, flex: 1, overflowWrap: 'anywhere' }}>
         <Texte as="h3" style={{ fontSize: 16, fontWeight: graisse.titre, color: couleur.texte, lineHeight: 1.25 }}>{produit.nom}</Texte>
@@ -297,7 +301,7 @@ function Affiche({ produit, quantite, maximum, restantes, ouvert, payee, lang, o
       boxShadow: quantite > 0 ? `0 0 0 3px var(--cc-accent), ${ombre.levee}` : ombre.levee, transition: 'box-shadow 0.15s',
     }}>
       <div style={{ position: 'relative', height: 170, background: BRAISE, display: 'grid', placeItems: 'center' }}>
-        <span aria-hidden="true" style={{ fontSize: 96, lineHeight: 1, opacity: ouvert ? 1 : 0.5 }}>{imageProduit(produit)}</span>
+        <Emoji e={imageProduit(produit)} taille={96} style={{ opacity: ouvert ? 1 : 0.5 }} />
         <span style={{ position: 'absolute', left: 12, top: 12, padding: '7px 13px', borderRadius: rayon.rond, background: '#fff', color: couleur.texte, fontSize: 14, fontWeight: graisse.titre }}>
           {libelleJour(produit.jour, lang)}
         </span>
@@ -382,16 +386,16 @@ function Recap({ titre, sous, lignes, lang, centre }) {
   )
 }
 
-function Ligne({ ligne, lang }) {
+function Ligne({ ligne, lang, sansJour }) {
   const annule = ligne.quantite === 0
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: espace.md }}>
-      <span aria-hidden="true" style={{ width: 44, height: 44, flexShrink: 0, borderRadius: rayon.md, background: MIEL, display: 'grid', placeItems: 'center', fontSize: 24 }}>{imageProduit(ligne)}</span>
+      <span style={{ width: 44, height: 44, flexShrink: 0, borderRadius: rayon.md, background: MIEL, display: 'grid', placeItems: 'center' }}><Emoji e={imageProduit(ligne)} taille={25} /></span>
       <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
         <Texte as="span" style={{ display: 'block', fontSize: 16, fontWeight: graisse.titre, color: couleur.texte, lineHeight: 1.3, textDecoration: annule ? 'line-through' : undefined }}>
           {annule ? ligne.nom : `${ligne.quantite} × ${ligne.nom}`}
         </Texte>
-        <Texte as="span" style={{ display: 'block', fontSize: 13.5, lineHeight: 1.35 }}>{libelleJour(ligne.jour, lang)}</Texte>
+        {!sansJour && <Texte as="span" style={{ display: 'block', fontSize: 13.5, lineHeight: 1.35 }}>{libelleJour(ligne.jour, lang)}</Texte>}
       </span>
       <Texte as="span" style={{ fontSize: 16, fontWeight: graisse.titre, color: annule ? couleur.danger : couleur.texte, whiteSpace: 'nowrap' }}>
         {annule ? t('cmd.annule') : libellePrix(ligne.quantite * ligne.prix_centimes, lang)}
