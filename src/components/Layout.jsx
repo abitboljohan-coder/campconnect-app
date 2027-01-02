@@ -6,6 +6,8 @@ import SwipeBack from './SwipeBack'
 import { toucher } from '../haptique'
 import VisiteGuidee from './VisiteGuidee'
 import { ETAPES, visiteDejaVue } from '../lib/visite'
+import { enVente, lireProduits } from '../lib/commandes'
+import { Icone } from '../design'
 
 const NAV = [
   { to: '/', key: 'nav.accueil', icon: 'accueil' },
@@ -28,6 +30,19 @@ export default function Layout({ camping }) {
   // Arrivé directement sur la page (lien, notification) : pas d'historique
   // dans l'application, on revient à l'accueil plutôt que d'en sortir.
   const retour = () => location.key === 'default' ? navigate('/') : navigate(-1)
+
+  // Pain et repas : le panier reste en haut de chaque page, seulement si le
+  // camping vend quelque chose. Relu à chaque retour sur l'accueil.
+  const [produits, setProduits] = useState(null)
+  const surAccueil = location.pathname === '/'
+  useEffect(() => {
+    if (!camping?.id) return
+    let actif = true
+    lireProduits(camping.id).then(({ data }) => { if (actif && data) setProduits(data) })
+    return () => { actif = false }
+  }, [camping?.id, surAccueil])
+  const vente = enVente(produits)
+  const surCommandes = location.pathname === '/commandes'
 
   // Visite guidée : au premier lancement, ou relancée depuis le Profil.
   const [etapeVisite, setEtapeVisite] = useState(() => visiteDejaVue() ? null : 0)
@@ -88,7 +103,14 @@ export default function Layout({ camping }) {
           }}>
             {camping?.nom || 'CampConnect'}
           </div>
-          <Link to="/profil" style={{
+          {vente && (
+            <Link to="/commandes" aria-label={t('cmd.titre')} aria-current={surCommandes ? 'page' : undefined} onClick={toucher} style={{
+              flexShrink: 0, width: 44, height: 44, borderRadius: '50%',
+              background: surCommandes ? '#8a4b08' : '#ffedc9', color: surCommandes ? '#fff' : '#8a4b08',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}><Icone nom="panier" taille={22} /></Link>
+          )}
+          <Link to="/profil" aria-label={t('nav.profil')} style={{
             marginLeft: 'auto', textDecoration: 'none', flexShrink: 0,
             width: 40, height: 40, borderRadius: '50%',
             boxShadow: cibleVisite === '/profil' ? `0 0 0 4px ${couleur}66` : 'none',
@@ -126,7 +148,7 @@ export default function Layout({ camping }) {
                 d'onglet : c'est ce remontage qui rejoue l'animation d'entrée.
                 Sans elle, React réutiliserait le nœud et rien ne bougerait. */}
             <div key={location.pathname} className="cc-ecran">
-              <Outlet />
+              <Outlet context={{ vente }} />
             </div>
           </SwipeBack>
         </div>
