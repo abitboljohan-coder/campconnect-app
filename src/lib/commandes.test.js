@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, it, expect, vi } from 'vitest'
 vi.mock('../supabase', () => ({ supabase: {} }))
 import { maintenantParis, ajouterJours, lirePrix, joursPain, estOuvert, totauxParProduit, parFamille, montant, imageProduit, enVente } from './commandes'
@@ -10,6 +11,11 @@ describe('commandes', () => {
     const image = (nom, type = 'pain') => imageProduit({ nom, type })
     expect(['Pain au chocolat', 'Croissant', 'Pain de campagne', 'Baguette tradition', 'Inconnu'].map(n => image(n))).toEqual(['🍫', '🥐', '🍞', '🥖', '🥖'])
     expect(['Paëlla géante', 'Poulet fermier', 'Soirée surprise'].map(n => image(n, 'repas'))).toEqual(['🥘', '🍗', '🍽️'])
+  })
+  it('a une image à livrer pour chaque emoji de produit', () => {
+    const emojis = [...readFileSync('src/lib/commandes.js', 'utf8').matchAll(/'(\p{Extended_Pictographic})\uFE0F?'/gu)].map(m => m[1])
+    expect(emojis.length).toBeGreaterThan(15)
+    expect(emojis.filter(e => !existsSync(`public/emoji/${e.codePointAt(0).toString(16)}.webp`))).toEqual([])
   })
   it('ne montre le panier que s’il reste quelque chose à vendre', () => {
     const quand = { jour: '2027-07-14' }

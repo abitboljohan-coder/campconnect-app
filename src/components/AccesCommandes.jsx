@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { t, locale } from '../i18n'
 import { ajouterJours, libelleJour, lireCommandes, maintenantParis } from '../lib/commandes'
+import Emoji from './Emoji'
 import { Icone, Texte, couleur, espace, graisse, ombre, rayon } from '../design'
 
 const BRUN = '#8a4b08'
@@ -29,26 +30,21 @@ export default function AccesCommandes({ vacancier }) {
   if (!vente) return null
   const commande = prochaines.length > 0
   const quand = commande && (prochaines[0].jour === ajouterJours(maintenantParis().jour, 1)
-    ? t('cmd.demain') : libelleJour(prochaines[0].jour, locale()))
+    ? t('cmd.demain').toLowerCase() : libelleJour(prochaines[0].jour, locale()))
   return (
     <button type="button" onClick={() => navigate('/commandes')} style={{
-      display: 'flex', alignItems: 'center', gap: espace.md, width: `calc(100% - ${espace.lg * 2}px)`, minHeight: 92,
+      display: 'flex', alignItems: 'center', gap: espace.md, width: `calc(100% - ${espace.lg * 2}px)`, minHeight: 80,
       margin: `${espace.md}px ${espace.lg}px 0`, padding: `${espace.md}px ${espace.lg}px`, textAlign: 'left', fontFamily: 'inherit',
       border: 'none', borderRadius: rayon.xl, cursor: 'pointer', boxShadow: ombre.levee,
       background: 'linear-gradient(135deg, #fff3d6 0%, #ffdb9c 100%)',
     }}>
-      <span aria-hidden="true" style={{ fontSize: 46, lineHeight: 1, flexShrink: 0 }}>🥐</span>
+      <Emoji e="🥐" taille={42} style={{ flexShrink: 0 }} />
       <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
         <Texte as="span" style={{ display: 'block', fontSize: 18, fontWeight: graisse.affiche, color: couleur.texte, lineHeight: 1.25 }}>{t('cmd.titre')}</Texte>
         {commande ? (
-          <>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: couleur.succes, fontSize: 13.5, fontWeight: graisse.titre, marginTop: 2 }}>
-              <Icone nom="coche" taille={16} epaisseur={2.6} />{t('cmd.confirmee')}
-            </span>
-            <Texte as="span" style={{ display: 'block', fontSize: 13.5, lineHeight: 1.35 }}>
-              {quand} : {prochaines.map(c => `${c.quantite} × ${c.nom}`).join(', ')}
-            </Texte>
-          </>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: couleur.succes, fontSize: 13.5, fontWeight: graisse.titre, marginTop: 2, lineHeight: 1.3 }}>
+            <Icone nom="coche" taille={16} epaisseur={2.6} />{t('cmd.confirmee_quand', { quand })}
+          </span>
         ) : <Texte as="span" style={{ display: 'block', fontSize: 13.5, lineHeight: 1.35, marginTop: 2 }}>{t('cmd.acces')}</Texte>}
       </span>
       <span style={{ flexShrink: 0, padding: '11px 15px', borderRadius: rayon.rond, background: BRUN, color: '#fff', fontSize: 14, fontWeight: graisse.titre }}>

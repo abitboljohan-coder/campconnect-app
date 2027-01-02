@@ -103,7 +103,8 @@ export default function Layout({ camping }) {
           }}>
             {camping?.nom || 'CampConnect'}
           </div>
-          {vente && (
+          {/* Pas sur l'accueil : la carte « Pain et repas » y est déjà. */}
+          {vente && !surAccueil && (
             <Link to="/commandes" aria-label={t('cmd.titre')} aria-current={surCommandes ? 'page' : undefined} onClick={toucher} style={{
               flexShrink: 0, width: 44, height: 44, borderRadius: '50%',
               background: surCommandes ? '#8a4b08' : '#ffedc9', color: surCommandes ? '#fff' : '#8a4b08',
