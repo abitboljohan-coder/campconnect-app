@@ -339,6 +339,7 @@ Camping de démo (`les-flots-bleus`, « Camping démo Les Flots Bleus ») : ses
 groupes, messages, animations, statuts et annonces vivent dans Supabase, pas
 dans l'app. Le cron `rafraichir-demo` (3 h UTC) appelle `rafraichir_demo()`, qui
 les avance d'autant de jours que nécessaire pour qu'ils restent « aujourd'hui ».
+Le pain et les repas ont leur propre cron, `rafraichir-demo-commandes` (3 h 05 UTC).
 S'il échoue, la démo se vide en un jour ou deux, sans aucune erreur visible :
 les groupes passés sont masqués par `estActuel`. Après toute modification des
 tables `groupes`, `messages`, `animations`, `statuts` ou `annonces`, ou des
