@@ -30,7 +30,7 @@ privée `reservoir` du fichier de prospects. Jamais dans ce dépôt, qui est pub
 
 ---
 
-**Objectif** : signer 3 à 5 campings pilotes gratuits pour la saison 2027 d'ici le 31 janvier 2027.
+**Objectif** : signer au moins 5 campings pilotes gratuits pour la saison 2027 d'ici le 31 mars 2027 (Johan, 2/01/2027 ; avant : 3 à 5 au 31 janvier).
 **Indicateur principal** : taux de réponses positives (oui, demande d'appel, demande d'aperçu) par mail envoyé.
 
 ## Cible prioritaire

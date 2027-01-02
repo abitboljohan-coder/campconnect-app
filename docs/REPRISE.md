@@ -2,7 +2,7 @@
 
 À lire en premier dans une nouvelle conversation : ça évite de tout raconter et de relire une session de plusieurs jours.
 
-**Objectif** : 3 à 5 campings pilotes gratuits signés pour la saison 2027 avant le 31/01/2027. Stratégie complète : `docs/STRATEGIE.md`.
+**Objectif** : au moins 5 campings pilotes gratuits signés pour la saison 2027 avant le 31/03/2027. Stratégie complète : `docs/STRATEGIE.md`.
 
 **Où on en est (5/11/2026)** : 183 campings contactés par mail, 0 client, 0 réponse positive. 5 réponses : 1 STOP (Les Ourmes), 2 refus car appli ou livret déjà en place (Le Tiradou, Le Picard), 2 absences. Camping recommandé par Samy : Les Étangs Mina (Saint-Sornin), aperçu personnalisé prêt, brouillon créé, à envoyer par Johan.
 
