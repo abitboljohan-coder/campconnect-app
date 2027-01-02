@@ -54,6 +54,24 @@ export function estOuvert(produit, jour, maintenant = maintenantParis()) {
   return jour > demain || maintenant.heure < produit.heure_limite.slice(0, 5)
 }
 
+// L'image d'un produit se devine à son nom : le gérant n'a aucune photo à fournir.
+// Du plus précis au plus général, le premier qui correspond gagne.
+const IMAGES = [
+  [/chocolat|chocolatine/, '🍫'], [/croissant|viennois/, '🥐'], [/brioche|campagne|complet|cereales|pain de mie/, '🍞'],
+  [/baguette|pain|ficelle|flute/, '🥖'], [/crepe|pancake|galette/, '🥞'], [/gaufre/, '🧇'], [/tarte|gateau|flan/, '🍰'],
+  [/chausson/, '🍏'], [/paella|couscous|tajine|cassoulet|aligot/, '🥘'], [/pizza/, '🍕'], [/burger/, '🍔'],
+  [/moule|huitre|fruits? de mer/, '🦪'], [/poisson|fish/, '🐟'], [/barbecue|bbq|grillade|cochon|viande|plancha/, '🍖'],
+  [/poulet/, '🍗'], [/raclette|fromage|fondue|tartiflette/, '🧀'], [/pates|spaghetti|bolognaise/, '🍝'], [/salade/, '🥗'], [/glace/, '🍨'],
+]
+export function imageProduit({ nom, type }) {
+  const n = (nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  return IMAGES.find(([mot]) => mot.test(n))?.[1] || (type === 'repas' ? '🍽️' : '🥖')
+}
+
+/** Ce camping a-t-il quelque chose à vendre aujourd'hui ? */
+export const enVente = (produits, { jour } = maintenantParis()) =>
+  (produits || []).some(p => p.actif && (p.type === 'pain' || p.jour > jour))
+
 export const montant = lignes => lignes.reduce((s, l) => s + l.quantite * l.prix_centimes, 0)
 
 /** Ce qu'il faut préparer : [{ nom, quantite }], par nom. */

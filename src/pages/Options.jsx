@@ -249,7 +249,7 @@ function Services({ camping, vacancier }) {
 
 // ─── Préparer l'arrivée ─────────────────────────────────────────────────────
 
-function Arrivee({ camping, vacancier }) {
+function Arrivee({ vacancier }) {
   const lire = useCallback(() => Promise.all([
     supabase.from('arrivees').select('jour, heure, personnes, message').eq('vacancier_id', vacancier.id).maybeSingle(),
   ]), [vacancier.id])
@@ -259,7 +259,7 @@ function Arrivee({ camping, vacancier }) {
   return (
     <>
       <FormeArrivee key={JSON.stringify(donnees[0])} connue={donnees[0]} vacancier={vacancier} onChange={charger} />
-      <div style={{ margin: `0 -${espace.lg}px` }}><AccesCommandes camping={camping} /></div>
+      <div style={{ margin: `0 -${espace.lg}px` }}><AccesCommandes vacancier={vacancier} /></div>
     </>
   )
 }

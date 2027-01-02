@@ -121,6 +121,8 @@ export default function Accueil({ camping, vacancier, enLigne = 0 }) {
 
       <AvisCamping camping={camping} />
 
+      <AccesCommandes vacancier={vacancier} />
+
       <Meteo camping={camping} />
 
       {/* Accès rapides */}
@@ -130,7 +132,6 @@ export default function Accueil({ camping, vacancier, enLigne = 0 }) {
         <AccesRapide emoji="📣" fond="var(--cc-accent-voile)"
                      libelle={t('annonces.court')} onClick={() => navigate('/annonces')} />
       </Pile>
-      <AccesCommandes camping={camping} />
       <AccesOptions camping={camping} vacancier={vacancier} />
 
       {/* Campings de démo seulement. Pas dans le build simulé (mode « demo ») :
